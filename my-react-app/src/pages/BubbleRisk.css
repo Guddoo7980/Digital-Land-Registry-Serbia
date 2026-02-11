@@ -1,0 +1,661 @@
+/* FULLY SCOPED: nothing leaks outside this page */
+#brxBubbleRisk {
+  --brx-bg: #f6f7fb;
+  --brx-card: #ffffff;
+  --brx-text: #0b1220;
+  --brx-muted: #6b7280;
+  --brx-border: #e6e8f0;
+  --brx-shadow-soft: 0 6px 18px rgba(16, 24, 40, 0.06);
+  --brx-radius: 12px;
+
+  --brx-red: #e11d2a;
+  --brx-red-weak: #fdecee;
+
+  --brx-amber: #f59e0b;
+  --brx-amber-weak: #fff5e6;
+
+  --brx-green: #0f9d78;
+
+  --brx-navy: #1f2a44;
+
+  min-height: 100vh;
+  background: var(--brx-bg);
+  color: var(--brx-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+#brxBubbleRisk * {
+  box-sizing: border-box;
+}
+
+#brxBubbleRisk .brxTopLine {
+  height: 3px;
+  background: var(--brx-navy);
+}
+
+#brxBubbleRisk .brxWrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+}
+
+#brxBubbleRisk .brxHeader {
+  padding: 10px 2px 8px;
+}
+
+#brxBubbleRisk .brxBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #ffd0d5;
+  background: #fff0f2;
+  color: #b91c1c;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#brxBubbleRisk .brxBadgeIcon {
+  width: 16px;
+  height: 16px;
+}
+
+#brxBubbleRisk .brxTitle {
+  margin: 10px 0 4px;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+#brxBubbleRisk .brxSub {
+  margin: 0;
+  color: var(--brx-muted);
+  font-size: 13px;
+}
+
+/* KPI grid */
+#brxBubbleRisk .brxKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+#brxBubbleRisk .brxKpi {
+  background: var(--brx-card);
+  border: 1px solid var(--brx-border);
+  border-radius: var(--brx-radius);
+  padding: 14px 14px 12px;
+  box-shadow: var(--brx-shadow-soft);
+}
+
+#brxBubbleRisk .brxKpi_danger {
+  background: linear-gradient(0deg, #fff, var(--brx-red-weak));
+  border-color: #f7c1c1;
+}
+#brxBubbleRisk .brxKpi_warn {
+  background: linear-gradient(0deg, #fff, var(--brx-amber-weak));
+  border-color: #ffe1b2;
+}
+#brxBubbleRisk .brxKpi_neutral {
+  background: #fff;
+}
+
+#brxBubbleRisk .brxKpiTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#brxBubbleRisk .brxKpiIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  border: 1px solid var(--brx-border);
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #64748b;
+}
+#brxBubbleRisk .brxSvgIcon {
+  width: 16px;
+  height: 16px;
+}
+
+#brxBubbleRisk .brxKpiTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+
+#brxBubbleRisk .brxKpiValue {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+#brxBubbleRisk .brxKpiSub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--brx-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#brxBubbleRisk .brxKpiChip {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--brx-border);
+  background: #fff;
+}
+#brxBubbleRisk .brxKpiChip_neutral {
+  color: var(--brx-red);
+  border-color: #ffd0d5;
+}
+#brxBubbleRisk .brxKpiChip_warn {
+  color: #b45309;
+  border-color: #ffe1b2;
+}
+#brxBubbleRisk .brxKpiChip_danger {
+  color: var(--brx-red);
+  border-color: #ffd0d5;
+}
+
+/* Main grid */
+#brxBubbleRisk .brxMainGrid {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Card */
+#brxBubbleRisk .brxCard {
+  background: var(--brx-card);
+  border: 1px solid var(--brx-border);
+  border-radius: var(--brx-radius);
+  box-shadow: var(--brx-shadow-soft);
+}
+
+#brxBubbleRisk .brxCardHead {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--brx-border);
+}
+
+#brxBubbleRisk .brxCardHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#brxBubbleRisk .brxCardTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+#brxBubbleRisk .brxCardHint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--brx-muted);
+}
+
+#brxBubbleRisk .brxCardBody {
+  padding: 14px 16px 16px;
+  position: relative;
+}
+
+#brxBubbleRisk .brxChartBody {
+  min-height: 420px;
+}
+
+/* Chart */
+#brxBubbleRisk .brxChartWrap {
+  width: 100%;
+}
+
+#brxBubbleRisk .brxChartSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+#brxBubbleRisk .brxGridLine {
+  stroke: #e9edf6;
+  stroke-width: 1;
+}
+
+#brxBubbleRisk .brxAxisTick,
+#brxBubbleRisk .brxAxisTickX {
+  fill: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#brxBubbleRisk .brxPoint {
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+#brxBubbleRisk .brxPoint:hover,
+#brxBubbleRisk .brxPoint:focus {
+  transform: scale(1.06);
+  outline: none;
+  opacity: 0.95;
+}
+
+#brxBubbleRisk .brxLegendText {
+  fill: #334155;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Tooltip (no blink) */
+#brxBubbleRisk .brxTip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  background: #0b1220;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  min-width: 160px;
+  z-index: 5;
+  will-change: transform, left, top;
+}
+#brxBubbleRisk .brxTip_show {
+  opacity: 1;
+}
+#brxBubbleRisk .brxTipTitle {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+#brxBubbleRisk .brxTipValue {
+  font-size: 12px;
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+/* AI Panel */
+#brxBubbleRisk .brxAiIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfd2ff;
+  background: #f3efff;
+  color: #7c3aed;
+}
+
+#brxBubbleRisk .brxDivider {
+  height: 1px;
+  background: #eef1f7;
+  margin: 12px 0;
+}
+
+#brxBubbleRisk .brxProg {
+  display: grid;
+  gap: 8px;
+}
+#brxBubbleRisk .brxProgTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#brxBubbleRisk .brxProgLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+#brxBubbleRisk .brxProgValue {
+  font-size: 12px;
+  font-weight: 900;
+}
+#brxBubbleRisk .brxProgValue_warn {
+  color: #f59e0b;
+}
+#brxBubbleRisk .brxProgValue_danger {
+  color: var(--brx-red);
+}
+#brxBubbleRisk .brxProgTrack {
+  height: 8px;
+  border-radius: 999px;
+  background: #eef2f8;
+  border: 1px solid #e6e8f0;
+  overflow: hidden;
+}
+#brxBubbleRisk .brxProgFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #0f172a;
+}
+#brxBubbleRisk .brxAiChips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+#brxBubbleRisk .brxAiChip {
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--brx-border);
+  background: #fff;
+  text-align: center;
+}
+#brxBubbleRisk .brxAiChip_danger {
+  background: #fff1f2;
+  border-color: #ffd0d5;
+}
+#brxBubbleRisk .brxAiChip_warn {
+  background: #fff7ed;
+  border-color: #ffe1b2;
+}
+#brxBubbleRisk .brxAiChipValue {
+  font-size: 18px;
+  font-weight: 900;
+}
+#brxBubbleRisk .brxAiChip_danger .brxAiChipValue {
+  color: var(--brx-red);
+}
+#brxBubbleRisk .brxAiChip_warn .brxAiChipValue {
+  color: #f59e0b;
+}
+#brxBubbleRisk .brxAiChipLabel {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+/* Stress section */
+#brxBubbleRisk .brxMt {
+  margin-top: 16px;
+}
+#brxBubbleRisk .brxWarnDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffe1b2;
+  background: #fff7ed;
+  color: #f59e0b;
+  font-weight: 900;
+}
+
+#brxBubbleRisk .brxStressGrid {
+  padding: 14px 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#brxBubbleRisk .brxStress {
+  border-radius: var(--brx-radius);
+  padding: 12px;
+  border: 1px solid var(--brx-border);
+  background: #fff;
+  box-shadow: var(--brx-shadow-soft);
+}
+#brxBubbleRisk .brxStress_danger {
+  background: #fff1f2;
+  border-color: #ffd0d5;
+}
+#brxBubbleRisk .brxStress_warn {
+  background: #fff7ed;
+  border-color: #ffe1b2;
+}
+#brxBubbleRisk .brxStressTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+#brxBubbleRisk .brxStressValue {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #0f172a;
+}
+#brxBubbleRisk .brxStressSub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--brx-muted);
+}
+
+/* Table */
+#brxBubbleRisk .brxTableWrap {
+  overflow-x: auto;
+}
+#brxBubbleRisk .brxTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+}
+#brxBubbleRisk .brxTable thead th {
+  text-align: left;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 900;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--brx-border);
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#brxBubbleRisk .brxTable tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef1f7;
+  vertical-align: middle;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+#brxBubbleRisk .brxTable tbody tr:hover {
+  background: #fafbff;
+}
+
+#brxBubbleRisk .brxCity {
+  font-weight: 900;
+}
+
+#brxBubbleRisk .brxRiskCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#brxBubbleRisk .brxMiniBar {
+  width: 56px;
+  height: 12px;
+  border-radius: 999px;
+  background: #e9edf6;
+  border: 1px solid #e6e8f0;
+  overflow: hidden;
+}
+#brxBubbleRisk .brxMiniBarFill {
+  height: 100%;
+  background: #0f172a;
+  border-radius: 999px;
+}
+#brxBubbleRisk .brxRiskNum {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+#brxBubbleRisk .brxNeg {
+  color: var(--brx-red);
+  font-weight: 800;
+}
+#brxBubbleRisk .brxPos {
+  color: var(--brx-green);
+  font-weight: 800;
+}
+#brxBubbleRisk .brxDiv {
+  font-weight: 900;
+}
+
+#brxBubbleRisk .brxPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid var(--brx-border);
+  text-transform: lowercase;
+}
+#brxBubbleRisk .brxPill_high {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+#brxBubbleRisk .brxPill_med {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+#brxBubbleRisk .brxPill_low {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+
+/* Actions */
+#brxBubbleRisk .brxSpark {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffe1b2;
+  background: #fff7ed;
+  color: #f59e0b;
+}
+
+#brxBubbleRisk .brxActionsGrid {
+  padding: 14px 16px 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+#brxBubbleRisk .brxActionCard {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--brx-radius);
+  border: 1px solid #ffe1b2;
+  background: #fff7ed;
+}
+#brxBubbleRisk .brxActionDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffedd5;
+  border: 1px solid #f59e0b;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+#brxBubbleRisk .brxActionTitle {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f172a;
+}
+#brxBubbleRisk .brxActionMeta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+#brxBubbleRisk .brxBtns {
+  padding: 10px 16px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#brxBubbleRisk .brxBtn {
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--brx-border);
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+#brxBubbleRisk .brxBtn_primary {
+  background: #13213c;
+  color: #fff;
+  border-color: #13213c;
+}
+#brxBubbleRisk .brxBtn_secondary {
+  background: #fff;
+  color: #13213c;
+  border-color: #cfd6e6;
+}
+#brxBubbleRisk .brxBtn:active {
+  transform: translateY(1px);
+}
+
+#brxBubbleRisk .brxSpacer {
+  height: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  #brxBubbleRisk .brxMainGrid {
+    grid-template-columns: 1fr;
+  }
+  #brxBubbleRisk .brxChartBody {
+    min-height: unset;
+  }
+  #brxBubbleRisk .brxStressGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  #brxBubbleRisk .brxKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #brxBubbleRisk .brxTitle {
+    font-size: 30px;
+  }
+  #brxBubbleRisk .brxActionsGrid {
+    grid-template-columns: 1fr;
+  }
+  #brxBubbleRisk .brxBtns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  #brxBubbleRisk .brxKpiGrid {
+    grid-template-columns: 1fr;
+  }
+  #brxBubbleRisk .brxStressGrid {
+    grid-template-columns: 1fr;
+  }
+  #brxBubbleRisk .brxAiChips {
+    grid-template-columns: 1fr;
+  }
+  #brxBubbleRisk .brxWrap {
+    padding: 14px 12px 28px;
+  }
+  #brxBubbleRisk .brxTitle {
+    font-size: 26px;
+  }
+}

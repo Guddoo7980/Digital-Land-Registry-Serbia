@@ -1,0 +1,701 @@
+:root {
+  --lc-bg: #f6f7fb;
+  --lc-card: #ffffff;
+  --lc-text: #0b1220;
+  --lc-muted: #6b7280;
+  --lc-border: #e6e8f0;
+
+  --lc-green: #1a9c7f;
+  --lc-green-weak: #e8f7f2;
+
+  --lc-orange: #f59e0b;
+  --lc-orange-weak: #fff5e6;
+
+  --lc-red: #ef4444;
+  --lc-red-weak: #fdecec;
+
+  --lc-purple: #8b5cf6;
+  --lc-purple-weak: #f1ecff;
+
+  --lc-blue: #2563eb;
+  --lc-blue-weak: #eaf1ff;
+
+  --lc-shadow: 0 10px 26px rgba(16, 24, 40, 0.06);
+  --lc-shadow-soft: 0 6px 18px rgba(16, 24, 40, 0.06);
+
+  --lc-radius: 12px;
+
+  /* bar colors close to screenshot */
+  --lc-redbar: #d9534f;
+  --lc-amberbar: #f59e0b;
+  --lc-steelbar: #8b96a8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.lcPage {
+  min-height: 100vh;
+  background: var(--lc-bg);
+  color: var(--lc-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.lcTopBar {
+  height: 3px;
+  width: 100%;
+  background: #1f2a44;
+}
+
+.lcWrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+}
+
+.lcHeader {
+  padding: 10px 2px 8px;
+}
+
+.lcBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #bfe9dc;
+  background: #e9fbf5;
+  color: #0f766e;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lcBadgeIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.lcTitle {
+  margin: 10px 0 4px;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.lcSubtitle {
+  margin: 0;
+  color: var(--lc-muted);
+  font-size: 13px;
+}
+
+/* KPI grid */
+.lcKpiGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.lcKpiCard {
+  background: var(--lc-card);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius);
+  padding: 14px 14px 12px;
+  box-shadow: var(--lc-shadow-soft);
+}
+
+.lcKpiCard_good {
+  background: linear-gradient(0deg, #ffffff, var(--lc-green-weak));
+  border-color: #bfe9dc;
+}
+
+.lcKpiCard_warn {
+  background: linear-gradient(0deg, #ffffff, var(--lc-orange-weak));
+  border-color: #ffe1b2;
+}
+
+.lcKpiCard_bad {
+  background: linear-gradient(0deg, #ffffff, var(--lc-red-weak));
+  border-color: #f7c1c1;
+}
+
+.lcKpiCard_neutral {
+  background: #ffffff;
+}
+
+.lcKpiTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lcKpiTopLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lcKpiIconWrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--lc-border);
+  background: #fff;
+}
+
+.lcKpiIconWrap_good {
+  color: var(--lc-green);
+  border-color: #bfe9dc;
+}
+
+.lcKpiIconWrap_warn {
+  color: var(--lc-orange);
+  border-color: #ffe1b2;
+}
+
+.lcKpiIconWrap_bad {
+  color: var(--lc-red);
+  border-color: #f7c1c1;
+}
+
+.lcKpiIconWrap_neutral {
+  color: #64748b;
+}
+
+.lcKpiIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.lcKpiLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.lcKpiValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.lcKpiValue {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.lcKpiDelta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lc-green);
+}
+
+.lcKpiSub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--lc-muted);
+}
+
+/* Cards */
+.lcGrid2 {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.lcCard {
+  background: var(--lc-card);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius);
+  box-shadow: var(--lc-shadow-soft);
+}
+
+.lcCardHeader {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--lc-border);
+}
+
+.lcCardTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.lcCardHint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--lc-muted);
+}
+
+.lcCardBody {
+  padding: 14px 16px 16px;
+  position: relative;
+}
+
+/* Donut */
+.lcChartBody {
+  min-height: 330px;
+}
+
+.lcDonut {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: center;
+}
+
+.lcDonutSvgWrap {
+  width: 240px;
+  height: 240px;
+  display: grid;
+  place-items: center;
+}
+
+.lcDonutSvg {
+  width: 240px;
+  height: 240px;
+}
+
+.lcDonutSeg {
+  cursor: pointer;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.lcDonutSeg:hover,
+.lcDonutSeg:focus {
+  opacity: 0.92;
+  outline: none;
+}
+
+.lcDonutCenterTitle {
+  font-size: 13px;
+  fill: #0f172a;
+  font-weight: 800;
+}
+.lcDonutCenterSub {
+  font-size: 11px;
+  fill: #64748b;
+  font-weight: 600;
+}
+
+.lcLegend {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  padding: 6px 4px 0;
+}
+
+.lcLegendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.lcLegendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+/* Bar chart */
+.lcBarChartWrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.lcBarSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lcBarGrid {
+  stroke: #e9edf6;
+  stroke-width: 1;
+}
+
+.lcBarTick {
+  fill: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lcBarLabel {
+  fill: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+.lcBar {
+  cursor: pointer;
+  opacity: 0.98;
+  transition: opacity 120ms ease, filter 120ms ease;
+}
+.lcBar:hover,
+.lcBar:focus {
+  opacity: 1;
+  outline: none;
+  filter: brightness(0.97);
+}
+
+/* Tooltip */
+.lcTip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  background: #0b1220;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  min-width: 140px;
+  z-index: 5;
+}
+
+.lcTip_show {
+  opacity: 1;
+}
+
+.lcTipTitle {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.lcTipValue {
+  font-size: 12px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+/* Table */
+.lcTableCard {
+  margin-top: 16px;
+}
+
+.lcTableWrap {
+  overflow-x: auto;
+  border-radius: 0 0 var(--lc-radius) var(--lc-radius);
+}
+
+.lcTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 980px;
+}
+
+.lcTable thead th {
+  text-align: left;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 800;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--lc-border);
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.lcTable tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef1f7;
+  vertical-align: middle;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.lcTable tbody tr:hover {
+  background: #fafbff;
+}
+
+.lcMono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 12px;
+  color: #334155;
+}
+
+.lcParcel {
+  white-space: pre-line;
+  font-weight: 700;
+}
+
+.lcAddrLine1 {
+  font-weight: 800;
+}
+.lcAddrLine2 {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.lcCenter {
+  text-align: center;
+}
+
+.lcCellIcon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 12px;
+  border: 1px solid var(--lc-border);
+  background: #fff;
+}
+
+.lcCellIcon_ok {
+  color: var(--lc-green);
+  border-color: #bfe9dc;
+  background: #eafaf4;
+}
+
+.lcCellIcon_warn {
+  color: var(--lc-orange);
+  border-color: #ffe1b2;
+  background: #fff6e6;
+}
+
+.lcCellIcon_bad {
+  color: var(--lc-red);
+  border-color: #f7c1c1;
+  background: #fff0f0;
+}
+
+/* Pills */
+.lcPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: lowercase;
+  border: 1px solid var(--lc-border);
+  background: #fff;
+}
+
+.lcPill_verified {
+  color: #0f766e;
+  border-color: #bfe9dc;
+  background: #e9fbf5;
+}
+
+.lcPill_pending {
+  color: #b45309;
+  border-color: #ffe1b2;
+  background: #fff6e6;
+}
+
+.lcPill_disputed {
+  color: #b91c1c;
+  border-color: #f7c1c1;
+  background: #fff0f0;
+}
+
+.lcPill_litigation {
+  color: #6d28d9;
+  border-color: #d8c9ff;
+  background: #f3efff;
+}
+
+.lcPill_mort_clear {
+  color: #0f766e;
+  border-color: #bfe9dc;
+  background: #ffffff;
+}
+
+.lcPill_mort_active {
+  color: #1d4ed8;
+  border-color: #cfe0ff;
+  background: #ffffff;
+}
+
+.lcPill_mort_defaulted {
+  color: #dc2626;
+  border-color: #f7c1c1;
+  background: #ffffff;
+}
+
+.lcHash {
+  white-space: nowrap;
+}
+
+.lcHashRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lcHashIcon {
+  width: 14px;
+  height: 14px;
+  color: #64748b;
+}
+
+.lcMuted {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lcFlags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lcFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid var(--lc-border);
+}
+
+.lcFlag_bad {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+
+.lcFlag_more {
+  background: #ffffff;
+  color: #334155;
+  border-color: #e6e8f0;
+}
+
+.lcPlusIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Audit trail */
+.lcAuditGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  padding: 14px 16px 16px;
+}
+
+.lcAuditCard {
+  background: #fff;
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius);
+  padding: 14px 14px 12px;
+  box-shadow: var(--lc-shadow-soft);
+}
+
+.lcAuditCard_bad {
+  background: linear-gradient(0deg, #ffffff, var(--lc-red-weak));
+  border-color: #f7c1c1;
+}
+
+.lcAuditLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.lcAuditLabel_bad {
+  color: #b91c1c;
+}
+
+.lcAuditValue {
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.lcAuditValue_bad {
+  color: #dc2626;
+}
+
+.lcAuditHint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.lcProgress {
+  margin-top: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #eef2f8;
+  overflow: hidden;
+  border: 1px solid #e6e8f0;
+}
+
+.lcProgressFill {
+  height: 100%;
+  background: #0f172a;
+  border-radius: 999px;
+}
+
+/* footer spacing */
+.lcFooterSpace {
+  height: 16px;
+}
+
+/* -----------------------------
+   Responsive
+------------------------------ */
+@media (max-width: 1100px) {
+  .lcGrid2 {
+    grid-template-columns: 1fr;
+  }
+  .lcChartBody {
+    min-height: unset;
+  }
+  .lcAuditGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .lcKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lcTitle {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lcKpiGrid {
+    grid-template-columns: 1fr;
+  }
+  .lcTitle {
+    font-size: 26px;
+  }
+  .lcLegend {
+    grid-template-columns: 1fr;
+  }
+  .lcWrap {
+    padding: 14px 12px 28px;
+  }
+}

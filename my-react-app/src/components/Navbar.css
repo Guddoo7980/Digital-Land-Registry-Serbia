@@ -1,0 +1,27 @@
+/* main nav wrapper */
+.nav {
+  background: #13233f;
+  padding: 12px 20px;
+}
+
+/* inner container */
+.navInner {
+  display: flex;
+  gap: 16px;
+}
+
+/* nav links */
+.navItem {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* active link */
+.navItem.active {
+  background: #1e293b;
+  color: #facc15;
+}

@@ -1,0 +1,426 @@
+/* Subsidy.css - Plain CSS for Vite + React */
+
+.subsidy-root {
+  min-height: 100vh;
+  width: 100%;
+  background: #f1f5f9;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial,
+    "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  color: #0f172a;
+}
+
+/* Header */
+.subsidy-header {
+  background: linear-gradient(90deg, #020617, #1e293b);
+  color: #fff;
+}
+.subsidy-header__inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+@media (min-width: 640px) {
+  .subsidy-header__inner {
+    padding: 24px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .subsidy-header__inner {
+    padding: 24px 32px;
+  }
+}
+
+.subsidy-titleRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .subsidy-titleRow {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.subsidy-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.subsidy-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+@media (min-width: 640px) {
+  .subsidy-title {
+    font-size: 30px;
+  }
+}
+.subsidy-title__muted {
+  opacity: 0.75;
+  font-weight: 800;
+}
+
+.subsidy-subtitle {
+  margin: 6px 0 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 56rem;
+}
+@media (min-width: 640px) {
+  .subsidy-subtitle {
+    font-size: 16px;
+  }
+}
+
+/* Content container */
+.subsidy-container {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 22px 16px 28px;
+}
+@media (min-width: 640px) {
+  .subsidy-container {
+    padding: 22px 24px 30px;
+  }
+}
+@media (min-width: 1024px) {
+  .subsidy-container {
+    padding: 22px 32px 34px;
+  }
+}
+
+/* Grids */
+.subsidy-grid {
+  display: grid;
+  gap: 16px;
+}
+.subsidy-grid--kpi {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .subsidy-grid--kpi {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.subsidy-grid--row3 {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .subsidy-grid--row3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.subsidy-grid--row2 {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .subsidy-grid--row2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.subsidy-mt {
+  margin-top: 16px;
+}
+.subsidy-mtSmall {
+  margin-top: 12px;
+}
+
+/* Card */
+.subsidy-card {
+  height: 100%;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.08);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.subsidy-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(2, 6, 23, 0.12);
+}
+
+.subsidy-card__header {
+  padding: 16px 16px 8px;
+}
+.subsidy-card__content {
+  padding: 10px 16px 16px;
+}
+
+.subsidy-cardTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.subsidy-cardTitleBlock {
+  min-width: 0;
+}
+.subsidy-cardTitle {
+  margin: 0;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 14px;
+}
+@media (min-width: 640px) {
+  .subsidy-cardTitle {
+    font-size: 16px;
+  }
+}
+.subsidy-cardDesc {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.subsidy-iconBox {
+  height: 40px;
+  width: 40px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* KPI value */
+.subsidy-kpiValue {
+  font-size: 34px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.05;
+}
+@media (min-width: 640px) {
+  .subsidy-kpiValue {
+    font-size: 40px;
+  }
+}
+
+.subsidy-mini {
+  font-size: 12px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+/* Chart boxes */
+.subsidy-chartBox {
+  height: 224px;
+}
+@media (min-width: 640px) {
+  .subsidy-chartBox {
+    height: 256px;
+  }
+}
+
+/* Stack spacing */
+.subsidy-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Utilization items */
+.subsidy-utilItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.subsidy-utilRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.subsidy-utilLabel {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.subsidy-utilValue {
+  font-size: 14px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* Progress */
+.subsidy-progress {
+  height: 12px;
+  width: 100%;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+.subsidy-progress__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #0f172a;
+  transition: width 0.6s ease;
+}
+
+/* Progress rows with label */
+.subsidy-progressRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.subsidy-progressTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.subsidy-progressLabel {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.subsidy-progressValue {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* Satisfaction */
+.subsidy-satisfactionRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.subsidy-satisfactionValue {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  color: #0f172a;
+}
+.subsidy-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+.subsidy-sparkBox {
+  height: 64px;
+  width: 200px;
+}
+@media (max-width: 420px) {
+  .subsidy-sparkBox {
+    width: 150px;
+  }
+}
+
+/* Big metrics */
+.subsidy-bigMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.subsidy-bigMetricValue {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Impact tiles */
+.subsidy-impactTile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #e2e8f0;
+}
+.subsidy-impactIcon {
+  height: 44px;
+  width: 44px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+}
+.subsidy-impactText {
+  min-width: 0;
+}
+.subsidy-impactLabel {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.subsidy-impactValue {
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* Tip */
+.subsidy-tip {
+  margin-top: 18px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Tooltip (pure CSS hover tooltip) */
+.subsidy-tooltipWrap {
+  position: relative;
+}
+.subsidy-tooltip {
+  position: absolute;
+  z-index: 60;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 10px);
+  background: #0b1220;
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+  box-shadow: 0 14px 28px rgba(2, 6, 23, 0.28);
+}
+.subsidy-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 100%;
+  border-width: 8px;
+  border-style: solid;
+  border-color: #0b1220 transparent transparent transparent;
+}
+.subsidy-tooltipTitle {
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.subsidy-tooltipDesc {
+  opacity: 0.85;
+}
+
+.subsidy-tooltipWrap:hover .subsidy-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}

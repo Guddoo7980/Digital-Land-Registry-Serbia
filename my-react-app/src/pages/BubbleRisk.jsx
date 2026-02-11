@@ -1,0 +1,572 @@
+import React, { useMemo, useRef, useState } from "react";
+import "./BubbleRisk.css";
+
+/* -----------------------------
+   Icons (unique)
+------------------------------ */
+const BrxIcon = {
+  TrendUp: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M3 17l7-7 4 4 7-7M14 7h7v7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Home: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Percent: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M19 5 5 19M7.5 7.5h.01M16.5 16.5h.01"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <circle cx="7.5" cy="7.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle
+        cx="16.5"
+        cy="16.5"
+        r="2.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
+  ),
+  Building: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M4 21V3h10v18M20 21V9h-6M8 7h2M8 11h2M8 15h2M14 7h2M14 11h2M14 15h2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Spark: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M13 2 3 14h8l-1 8 11-14h-8l0-6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Target: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Zm0-6a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
+
+/* -----------------------------
+   Utils
+------------------------------ */
+function brxClamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+function brxPct(n) {
+  return `${n.toFixed(1)}%`;
+}
+
+/* -----------------------------
+   Tooltip hook (no blinking)
+------------------------------ */
+function useBrxTooltip() {
+  const [tip, setTip] = useState({ show: false, x: 0, y: 0, title: "", value: "" });
+  const wrapRef = useRef(null);
+
+  const getXY = (e) => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0, rect: null };
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    return {
+      rect,
+      x: brxClamp(x, 14, rect.width - 14),
+      y: brxClamp(y, 14, rect.height - 14),
+    };
+  };
+
+  const show = (e, title, value) => {
+    if (!e) return;
+    const { x, y } = getXY(e);
+    setTip({ show: true, x, y, title, value });
+  };
+
+  const move = (e) => {
+    setTip((t) => {
+      if (!t.show) return t;
+      const { rect, x, y } = getXY(e);
+      if (!rect) return t;
+      if (Math.abs(t.x - x) < 0.5 && Math.abs(t.y - y) < 0.5) return t;
+      return { ...t, x, y };
+    });
+  };
+
+  const hide = () => setTip((t) => ({ ...t, show: false }));
+
+  const TooltipEl = (
+    <div className={`brxTip ${tip.show ? "brxTip_show" : ""}`} style={{ left: tip.x, top: tip.y }}>
+      <div className="brxTipTitle">{tip.title}</div>
+      <div className="brxTipValue">{tip.value}</div>
+    </div>
+  );
+
+  return { wrapRef, TooltipEl, show, move, hide };
+}
+
+/* -----------------------------
+   Line chart (SVG) - FIXED
+   Legend moved up, more bottom pad
+------------------------------ */
+function BrxLineChart({ labels, series, yMin = 0, yMax = 20, onPointEnter, onPointLeave }) {
+  const W = 860;
+  const H = 380; // ✅ a bit taller so legend+months never overlap
+  const padL = 58;
+  const padR = 24;
+  const padT = 24;
+  const padB = 70; // ✅ extra bottom room
+
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const xFor = (i) => padL + (innerW * i) / (labels.length - 1);
+  const yFor = (v) => padT + innerH - ((v - yMin) / (yMax - yMin)) * innerH;
+
+  const yTicks = [0, 5, 10, 15, 20].filter((t) => t >= yMin && t <= yMax);
+
+  const pathFor = (values) =>
+    values.map((v, i) => `${i === 0 ? "M" : "L"} ${xFor(i)} ${yFor(v)}`).join(" ");
+
+  // ✅ legend higher than month labels
+  const legendY = H - 38;
+  const monthY = H - 18;
+
+  return (
+    <div className="brxChartWrap">
+      <svg className="brxChartSvg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bubble chart">
+        {/* y grid */}
+        {yTicks.map((t, idx) => {
+          const y = yFor(t);
+          return (
+            <g key={idx}>
+              <line x1={padL} y1={y} x2={W - padR} y2={y} className="brxGridLine" />
+              <text x={padL - 10} y={y + 4} textAnchor="end" className="brxAxisTick">
+                {t}%
+              </text>
+            </g>
+          );
+        })}
+
+        {/* x labels (months) */}
+        {labels.map((lab, i) => (
+          <text key={i} x={xFor(i)} y={monthY} textAnchor="middle" className="brxAxisTickX">
+            {lab}
+          </text>
+        ))}
+
+        {/* series lines & points */}
+        {series.map((s, si) => (
+          <g key={si}>
+            <path d={pathFor(s.values)} fill="none" stroke={s.color} strokeWidth="3" />
+            {s.values.map((v, i) => (
+              <circle
+                key={i}
+                cx={xFor(i)}
+                cy={yFor(v)}
+                r="5"
+                fill={s.color}
+                className="brxPoint"
+                tabIndex={0}
+                onMouseEnter={(e) => onPointEnter?.(e, `${labels[i]} — ${s.label}`, brxPct(v))}
+                onMouseMove={(e) => onPointEnter?.(e, `${labels[i]} — ${s.label}`, brxPct(v))}
+                onMouseLeave={onPointLeave}
+                onFocus={(e) => onPointEnter?.(e, `${labels[i]} — ${s.label}`, brxPct(v))}
+                onBlur={onPointLeave}
+              />
+            ))}
+          </g>
+        ))}
+
+        {/* ✅ legend (above month labels) */}
+        <g className="brxLegend" transform={`translate(0, ${legendY})`}>
+          {series.map((s, i) => (
+            <g key={i} transform={`translate(${padL + i * 170}, 0)`}>
+              <circle cx="0" cy="0" r="4" fill={s.color} />
+              <text x="10" y="4" className="brxLegendText">
+                {s.label}
+              </text>
+            </g>
+          ))}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/* -----------------------------
+   Small components
+------------------------------ */
+function BrxKpi({ tone, icon, title, value, sub, chip }) {
+  return (
+    <div className={`brxKpi brxKpi_${tone}`}>
+      <div className="brxKpiTop">
+        <span className="brxKpiIcon">{icon}</span>
+        <span className="brxKpiTitle">{title}</span>
+      </div>
+      <div className="brxKpiValue">{value}</div>
+      <div className="brxKpiSub">
+        <span>{sub}</span>
+        {chip ? <span className={`brxKpiChip brxKpiChip_${tone}`}>{chip}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+function BrxProgress({ label, value, tone }) {
+  return (
+    <div className="brxProg">
+      <div className="brxProgTop">
+        <span className="brxProgLabel">{label}</span>
+        <span className={`brxProgValue brxProgValue_${tone}`}>{value}/100</span>
+      </div>
+      <div className="brxProgTrack">
+        <div className={`brxProgFill brxProgFill_${tone}`} style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function BrxStress({ tone, title, value, sub }) {
+  return (
+    <div className={`brxStress brxStress_${tone}`}>
+      <div className="brxStressTitle">{title}</div>
+      <div className="brxStressValue">{value}</div>
+      <div className="brxStressSub">{sub}</div>
+    </div>
+  );
+}
+
+function BrxRiskPill({ tone, text }) {
+  return <span className={`brxPill brxPill_${tone}`}>{text}</span>;
+}
+
+function BrxMiniBar({ value }) {
+  return (
+    <div className="brxMiniBar">
+      <div className="brxMiniBarFill" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
+/* -----------------------------
+   Page
+------------------------------ */
+export default function BubbleRisk() {
+  const tip = useBrxTooltip();
+
+  const kpis = useMemo(
+    () => [
+      {
+        tone: "danger",
+        icon: <BrxIcon.TrendUp className="brxSvgIcon" />,
+        title: "Price vs Income Divergence",
+        value: "4.2x",
+        sub: ">3x = Warning",
+      },
+      {
+        tone: "warn",
+        icon: <BrxIcon.Home className="brxSvgIcon" />,
+        title: "Price-to-Rent Ratio",
+        value: "28.5",
+        sub: ">25 = Elevated",
+      },
+      {
+        tone: "danger",
+        icon: <BrxIcon.Percent className="brxSvgIcon" />,
+        title: "Investor Transactions",
+        value: "34.2%",
+        sub: ">30% = Speculation",
+      },
+      {
+        tone: "neutral",
+        icon: <BrxIcon.Building className="brxSvgIcon" />,
+        title: "Vacancy Rate",
+        value: "8.4%",
+        sub: "YoY increase",
+        chip: "+1.2%",
+      },
+    ],
+    []
+  );
+
+  const labels = useMemo(
+    () => ["Jul 23", "Aug 23", "Sep 23", "Oct 23", "Nov 23", "Dec 23", "Jan 24", "Feb 24", "Apr 24"],
+    []
+  );
+
+  const series = useMemo(
+    () => [
+      {
+        label: "Price Growth %",
+        color: "var(--brx-red)",
+        values: [8.2, 9.1, 10.4, 11.8, 13.2, 14.6, 15.9, 16.3, 18.4],
+      },
+      {
+        label: "Income Growth %",
+        color: "var(--brx-green)",
+        values: [3.6, 3.8, 3.9, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6],
+      },
+    ],
+    []
+  );
+
+  const ai_tables = useMemo(
+    () => ({ six: 68, twelve: 74, correctionProb: 42, liquidityStress: 35 }),
+    []
+  );
+
+  const stressSignals = useMemo(
+    () => [
+      { tone: "danger", title: "Rapid resales (<12mo)", value: "2,340", sub: "~ +18.5% trend" },
+      { tone: "warn", title: "Multiple properties/entity", value: "456", sub: "~ +12.3% trend" },
+      { tone: "danger", title: "Debt-backed purchases", value: "8,920", sub: "~ +24.1% trend" },
+      { tone: "warn", title: "Construction vs occupancy gap", value: "3,200", sub: "~ +8.4% trend" },
+      { tone: "danger", title: "Foreign investment spike", value: "1,890", sub: "~ +42.5% trend" },
+    ],
+    []
+  );
+
+  const cities = useMemo(
+    () => [
+      { city: "Belgrade", risk: 78, price: "+18.4%", income: "+4.2%", div: "4.4x", status: "high" },
+      { city: "Novi Sad", risk: 72, price: "+22.1%", income: "+5.1%", div: "4.3x", status: "high" },
+      { city: "Niš", risk: 45, price: "+8.2%", income: "+4.8%", div: "1.7x", status: "medium" },
+      { city: "Kragujevac", risk: 38, price: "+6.5%", income: "+3.9%", div: "1.7x", status: "low" },
+      { city: "Subotica", risk: 52, price: "+12.4%", income: "+4.5%", div: "2.8x", status: "medium" },
+      { city: "Pančevo", risk: 61, price: "+15.8%", income: "+5.2%", div: "3.0x", status: "medium" },
+    ],
+    []
+  );
+
+  const actions = useMemo(
+    () => [
+      { title: "Tighten LTV norms in Belgrade and Novi Sad", priority: "High" },
+      { title: "Freeze subsidies in overheated zones", priority: "High" },
+      { title: "Increase registration scrutiny for repeat buyers", priority: "High" },
+      { title: "Monitor foreign investment inflows", priority: "High" },
+    ],
+    []
+  );
+
+  const onPointEnter = (e, title, value) => tip.show(e, title, value);
+  const onPointLeave = () => tip.hide();
+
+  return (
+    <div id="brxBubbleRisk" className="brxPage">
+      <div className="brxTopLine" />
+
+      <div className="brxWrap">
+        <header className="brxHeader">
+          <div className="brxBadge">
+            <BrxIcon.TrendUp className="brxBadgeIcon" />
+            <span>Market Surveillance</span>
+          </div>
+
+          <h1 className="brxTitle">Bubble Protection Dashboard</h1>
+          <p className="brxSub">Detect speculative bubbles before they become financial crises</p>
+        </header>
+
+        <section className="brxKpiGrid">
+          {kpis.map((k, i) => (
+            <BrxKpi key={i} {...k} />
+          ))}
+        </section>
+
+        <section className="brxMainGrid">
+          <div className="brxCard">
+            <div className="brxCardHead">
+              <h3 className="brxCardTitle">Price vs Income Growth Divergence</h3>
+              <p className="brxCardHint">Growing gap indicates bubble formation</p>
+            </div>
+
+            <div
+              className="brxCardBody brxChartBody"
+              ref={tip.wrapRef}
+              onMouseMove={tip.move}
+              onMouseLeave={tip.hide}
+            >
+              <BrxLineChart
+                labels={labels}
+                series={series}
+                yMin={0}
+                yMax={20}
+                onPointEnter={onPointEnter}
+                onPointLeave={onPointLeave}
+              />
+              {tip.TooltipEl}
+            </div>
+          </div>
+
+          <div className="brxCard">
+            <div className="brxCardHead">
+              <div className="brxCardHeadRow">
+                <h3 className="brxCardTitle">AI Forecast Panel</h3>
+                <span className="brxAiIcon">
+                  <BrxIcon.Target className="brxSvgIcon" />
+                </span>
+              </div>
+            </div>
+
+            <div className="brxCardBody">
+              <BrxProgress label="6-Month Risk Score" value={ai_tables.six} tone="warn" />
+              <div className="brxDivider" />
+              <BrxProgress label="12-Month Risk Score" value={ai_tables.twelve} tone="danger" />
+              <div className="brxDivider" />
+
+              <div className="brxAiChips">
+                <div className="brxAiChip brxAiChip_danger">
+                  <div className="brxAiChipValue">{ai_tables.correctionProb}%</div>
+                  <div className="brxAiChipLabel">Correction Probability</div>
+                </div>
+                <div className="brxAiChip brxAiChip_warn">
+                  <div className="brxAiChipValue">{ai_tables.liquidityStress}%</div>
+                  <div className="brxAiChipLabel">Liquidity Stress</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="brxCard brxMt">
+          <div className="brxCardHead">
+            <div className="brxCardHeadRow">
+              <h3 className="brxCardTitle">Market Stress Signals</h3>
+              <span className="brxWarnDot" aria-hidden="true">
+                !
+              </span>
+            </div>
+          </div>
+
+          <div className="brxStressGrid">
+            {stressSignals.map((s, i) => (
+              <BrxStress key={i} {...s} />
+            ))}
+          </div>
+        </section>
+
+        <section className="brxCard brxMt">
+          <div className="brxCardHead">
+            <h3 className="brxCardTitle">City-Level Bubble Risk Assessment</h3>
+          </div>
+
+          <div className="brxTableWrap">
+            <table className="brxTable">
+              <thead>
+                <tr>
+                  <th>City</th>
+                  <th>Risk Score</th>
+                  <th>Price Growth</th>
+                  <th>Income Growth</th>
+                  <th>Divergence</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cities.map((r, i) => (
+                  <tr key={i}>
+                    <td className="brxCity">{r.city}</td>
+                    <td>
+                      <div className="brxRiskCell">
+                        <BrxMiniBar value={r.risk} />
+                        <span className="brxRiskNum">{r.risk}</span>
+                      </div>
+                    </td>
+                    <td className="brxNeg">{r.price}</td>
+                    <td className="brxPos">{r.income}</td>
+                    <td className="brxDiv">{r.div}</td>
+                    <td>
+                      {r.status === "high" ? (
+                        <BrxRiskPill tone="high" text="high risk" />
+                      ) : r.status === "medium" ? (
+                        <BrxRiskPill tone="med" text="medium risk" />
+                      ) : (
+                        <BrxRiskPill tone="low" text="low risk" />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="brxCard brxMt">
+          <div className="brxCardHead">
+            <div className="brxCardHeadRow">
+              <h3 className="brxCardTitle">Recommended Regulator Actions</h3>
+              <span className="brxSpark">
+                <BrxIcon.Spark className="brxSvgIcon" />
+              </span>
+            </div>
+            <p className="brxCardHint">
+              AI-generated policy recommendations based on current indicators
+            </p>
+          </div>
+
+          <div className="brxActionsGrid">
+            {actions.map((a, i) => (
+              <div key={i} className="brxActionCard">
+                <span className="brxActionDot" aria-hidden="true" />
+                <div>
+                  <div className="brxActionTitle">{a.title}</div>
+                  <div className="brxActionMeta">Priority: {a.priority}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="brxBtns">
+            <button className="brxBtn brxBtn_primary" type="button">
+              Generate Detailed Report
+            </button>
+            <button className="brxBtn brxBtn_secondary" type="button">
+              Schedule Review Meeting
+            </button>
+          </div>
+        </section>
+
+        <div className="brxSpacer" />
+      </div>
+    </div>
+  );
+}
