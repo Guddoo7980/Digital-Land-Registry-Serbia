@@ -14,6 +14,10 @@ import Transfers from "./pages/Transfers/Transfers";
 import Mortgages from "./pages/Mortgages/Mortgages";
 import Regions from "./pages/Regions/Regions";
 
+/* 🔹 NEW auth page imports (added only) */
+import SignIn from "./pages/signPage/SignIn";
+import SignUp from "./pages/signPage/SignUp";
+
 export default function App() {
   return (
     <Routes>
@@ -30,6 +34,10 @@ export default function App() {
       <Route path="/transfers" element={<Transfers />} />
       <Route path="/mortgages" element={<Mortgages />} />
       <Route path="/regions" element={<Regions />} />
+
+      {/* 🔹 NEW auth routes added */}
+      <Route path="/auth/signin" element={<SignIn />} />
+      <Route path="/auth/signup" element={<SignUp />} />
 
       {/* existing fallback – untouched */}
       <Route path="*" element={<Navigate to="/" replace />} />

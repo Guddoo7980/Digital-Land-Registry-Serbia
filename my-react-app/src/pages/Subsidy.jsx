@@ -1,401 +1,456 @@
-import React, { useEffect } from "react";
+// src/pages/Subsidy.jsx
+import React, { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Subsidy.css";
+import Header from "../components/Header";
+import Navbar from "../components/Navbar";
+
 import {
+  ResponsiveContainer,
   BarChart,
   Bar,
   XAxis,
   YAxis,
-  Tooltip as ReTooltip,
-  ResponsiveContainer,
   CartesianGrid,
-  AreaChart,
-  Area,
+  Tooltip,
+  Legend,
 } from "recharts";
 
-function formatNumber(n) {
-  return new Intl.NumberFormat("en-IN").format(n);
-}
+const Currency = ({ value }) => {
+  if (value === null || value === undefined) return "-";
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  return `€${num.toFixed(1)}M`;
+};
 
-function TooltipWrap({ title, desc, children }) {
-  return (
-    <div className="subsidy-tooltipWrap">
-      {children}
-      <div className="subsidy-tooltip" role="tooltip" aria-label={title}>
-        <div className="subsidy-tooltipTitle">{title}</div>
-        <div className="subsidy-tooltipDesc">{desc}</div>
-      </div>
-    </div>
-  );
-}
+const Percent = ({ value, decimals = 1 }) => {
+  if (value === null || value === undefined) return "-";
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  return `${num.toFixed(decimals)}%`;
+};
 
-function ProgressBar({ label, value, unit = "%", hint }) {
-  useEffect(() => {
-    // trigger css transition after mount
-  }, []);
-  return (
-    <TooltipWrap title={label} desc={hint}>
-      <div className="subsidy-progressRow">
-        <div className="subsidy-progressTop">
-          <div className="subsidy-progressLabel">{label}</div>
-          <div className="subsidy-progressValue">
-            {value}
-            {unit}
-          </div>
-        </div>
-        <div className="subsidy-progress">
-          <div
-            className="subsidy-progress__fill"
-            style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-          />
-        </div>
-      </div>
-    </TooltipWrap>
-  );
-}
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export default function Subsidy() {
-  // --- SAMPLE DATA (replace with API values later) ---
-  const kpis = [
-    {
-      title: "Total Subsidies Disbursed",
-      value: "₹ 5,200 Cr.",
-      hint: "Total amount released under subsidy-linked land registry schemes.",
-      sub: "Current reporting period",
-    },
-    {
-      title: "Beneficiaries Assisted",
-      value: "1.8 Million",
-      hint: "Unique households/individuals supported through the subsidy program.",
-      sub: "Verified unique beneficiaries",
-    },
-    {
-      title: "Average Subsidy Per Beneficiary",
-      value: "₹ 28,900",
-      hint: "Average subsidy amount per beneficiary (total/beneficiaries).",
-      sub: "Computed average",
-    },
-  ];
+  const navigate = useNavigate();
 
-  const landTitlesIssued = [
-    { year: "2020", titlesK: 85 },
-    { year: "2021", titlesK: 120 },
-    { year: "2022", titlesK: 150 },
-    { year: "2023", titlesK: 170 },
-  ];
+  const goBack = () => {
+    const prev = sessionStorage.getItem("prev_path");
+    if (prev) navigate(prev);
+    else navigate("/overview");
+  };
 
-  const satisfactionTrend = [
-    { m: "Jan", v: 68 },
-    { m: "Feb", v: 72 },
-    { m: "Mar", v: 70 },
-    { m: "Apr", v: 76 },
-    { m: "May", v: 78 },
-    { m: "Jun", v: 81 },
-    { m: "Jul", v: 80 },
-    { m: "Aug", v: 84 },
-    { m: "Sep", v: 86 },
-    { m: "Oct", v: 89 },
-    { m: "Nov", v: 90 },
-    { m: "Dec", v: 92 },
-  ];
+  const kpis = useMemo(
+    () => ({
+      totalBudget: 125.0,
+      allocated: 98.5,
+      utilized: 76.2,
+      leakagePct: 3.2,
+    }),
+    []
+  );
 
-  const impactTiles = [
-    {
-      label: "Small Farmers Assisted",
-      value: "780,000",
-      hint: "Beneficiaries from small/marginal farmer category.",
-    },
-    {
-      label: "Low-Income Families",
-      value: "620,000",
-      hint: "Beneficiaries from low-income household category.",
-    },
-  ];
+  const allocatedPct = useMemo(
+    () => (kpis.allocated / kpis.totalBudget) * 100,
+    [kpis]
+  );
+  const utilizedPct = useMemo(
+    () => (kpis.utilized / kpis.allocated) * 100,
+    [kpis]
+  );
 
-  const formalization = [
-    {
-      label: "New Land Titles",
-      pct: 86,
-      hint: "New titles issued vs annual target.",
-    },
-    {
-      label: "Disputed Cases Resolved",
-      pct: 79,
-      hint: "Dispute resolutions vs annual target.",
-    },
-  ];
+  const incomeData = useMemo(
+    () => [
+      { bracket: "< €5,000", allocated: 28.5, utilized: 24.8 },
+      { bracket: "€5,000 – €10,000", allocated: 35.2, utilized: 28.1 },
+      { bracket: "€10,000 – €15,000", allocated: 22.8, utilized: 16.2 },
+      { bracket: "€15,000 – €20,000", allocated: 8.5, utilized: 5.1 },
+      { bracket: "> €20,000", allocated: 3.5, utilized: 2.0 },
+    ],
+    []
+  );
 
-  const utilizationByRegion = [
-    { region: "North", utilization: 85 },
-    { region: "South", utilization: 78 },
-    { region: "East", utilization: 82 },
-    { region: "West", utilization: 73 },
-  ];
+  const cityData = useMemo(
+    () => [
+      { city: "Belgrade", budget: 45.0, utilized: 38.0 },
+      { city: "Novi Sad", budget: 24.0, utilized: 19.5 },
+      { city: "Niš", budget: 16.0, utilized: 12.0 },
+      { city: "Kragujevac", budget: 10.0, utilized: 7.2 },
+      { city: "Other", budget: 12.0, utilized: 3.4 },
+    ],
+    []
+  );
 
-  const fraudCasesStopped = 1850;
-  const fundsUtilRate = 98;
-  const productivityGrowth = 32;
-  const satisfactionRate = 92;
+  // ✅ Removed cards: Income mismatch & Construction delay
+  const redFlags = useMemo(
+    () => [
+      { title: "Premium property subsidy", cases: 45, amount: "€890K" },
+      { title: "Repeated beneficiary", cases: 23, amount: "€456K" },
+      { title: "False documentation", cases: 12, amount: "€340K" },
+    ],
+    []
+  );
+
+  // ✅ Outcome: removed avgPriceReduction & monthsToPossession
+  const outcome = useMemo(
+    () => ({
+      unitsDelivered: 8920,
+      totalSubsidized: 12450,
+      deliveryRate: 71.6,
+      deliveryDelta: 2.4,
+      satisfaction: 7.8,
+    }),
+    []
+  );
+
+  const eligibilityRows = useMemo(
+    () => [
+      {
+        bracket: "< €5,000",
+        allocated: 28.5,
+        utilized: 24.8,
+        beneficiaries: 4850,
+        utilizationPct: 87,
+        leakagePct: 1.8,
+      },
+      {
+        bracket: "€5,000 – €10,000",
+        allocated: 35.2,
+        utilized: 28.1,
+        beneficiaries: 4200,
+        utilizationPct: 80,
+        leakagePct: 2.4,
+      },
+      {
+        bracket: "€10,000 – €15,000",
+        allocated: 22.8,
+        utilized: 16.2,
+        beneficiaries: 2400,
+        utilizationPct: 71,
+        leakagePct: 4.2,
+      },
+      {
+        bracket: "€15,000 – €20,000",
+        allocated: 8.5,
+        utilized: 5.1,
+        beneficiaries: 780,
+        utilizationPct: 60,
+        leakagePct: 5.8,
+      },
+      {
+        bracket: "> €20,000",
+        allocated: 3.5,
+        utilized: 2.0,
+        beneficiaries: 220,
+        utilizationPct: 57,
+        leakagePct: 8.1,
+      },
+    ],
+    []
+  );
+
+  const leakageTone = (pct) => {
+    if (pct <= 2.5) return "good";
+    if (pct <= 5) return "warn";
+    return "bad";
+  };
 
   return (
-    <div className="subsidy-root">
-      {/* Header */}
-      <header className="subsidy-header">
-        <div className="subsidy-header__inner">
-          <div className="subsidy-titleRow">
-            <div className="subsidy-badge">Minister Dashboard</div>
-            <h1 className="subsidy-title">
-              Subsidy Effectiveness{" "}
-              <span className="subsidy-title__muted">– Land Registry</span>
-            </h1>
+    <>
+      <Header />
+      <Navbar />
+
+      <div className="subsidyPage">
+        <div className="subsidyWrap">
+          {/* Breadcrumb */}
+          <div className="crumbRow">
+            <button className="crumbBackBtn" onClick={goBack} type="button" aria-label="Back">
+              ←
+            </button>
+            <span className="crumbText">Policy Dashboard</span>
+            <span className="crumbSep">/</span>
+            <span className="crumbText strong">Subsidy Allocation</span>
           </div>
-          <p className="subsidy-subtitle">
-            Hover any tile to view data definition. Responsive layout for mobile,
-            tablet, desktop, and large display screens.
-          </p>
-        </div>
-      </header>
 
-      {/* Content */}
-      <main className="subsidy-container">
-        {/* KPIs */}
-        <section className="subsidy-grid subsidy-grid--kpi">
-          {kpis.map((k) => (
-            <TooltipWrap key={k.title} title={k.title} desc={k.hint}>
-              <div className="subsidy-card">
-                <div className="subsidy-card__header">
-                  <div className="subsidy-cardTitleRow">
-                    <div className="subsidy-cardTitleBlock">
-                      <h3 className="subsidy-cardTitle">{k.title}</h3>
-                      <p className="subsidy-cardDesc">{k.sub}</p>
+          {/* Hero */}
+          <div className="hero">
+            <div className="heroBadge">
+              <span className="heroBadgeIcon">▦</span>
+              <span>Subsidy Management</span>
+            </div>
+
+            <h1 className="heroTitle">Subsidy Allocation Dashboard</h1>
+            <p className="heroSub">
+              Precise, targeted, leak-proof, and politically defensible subsidies
+            </p>
+          </div>
+
+          {/* KPI Cards */}
+          <div className="kpiGrid">
+            <div className="card kpiCard">
+              <div className="kpiTop">
+                <div className="kpiLabel">
+                  <span className="kpiDot neutral">□</span>
+                  <span>Total Budget</span>
+                </div>
+              </div>
+              <div className="kpiValue">
+                <Currency value={kpis.totalBudget} />
+              </div>
+              <div className="kpiMeta">FY 2024 Allocation</div>
+            </div>
+
+            <div className="card kpiCard tintBlue">
+              <div className="kpiTop">
+                <div className="kpiLabel">
+                  <span className="kpiDot blue">◎</span>
+                  <span>Allocated</span>
+                </div>
+              </div>
+              <div className="kpiValue">
+                <Currency value={kpis.allocated} />
+              </div>
+              <div className="kpiProgress">
+                <div className="barTrack">
+                  <div
+                    className="barFill blueFill"
+                    style={{ width: `${clamp(allocatedPct, 0, 100)}%` }}
+                  />
+                </div>
+                <div className="kpiFoot">
+                  <span>
+                    <Percent value={allocatedPct} /> of budget
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="card kpiCard tintGreen">
+              <div className="kpiTop">
+                <div className="kpiLabel">
+                  <span className="kpiDot green">✓</span>
+                  <span>Utilized</span>
+                </div>
+              </div>
+              <div className="kpiValue">
+                <Currency value={kpis.utilized} />
+              </div>
+              <div className="kpiProgress">
+                <div className="barTrack">
+                  <div
+                    className="barFill greenFill"
+                    style={{ width: `${clamp(utilizedPct, 0, 100)}%` }}
+                  />
+                </div>
+                <div className="kpiFoot">
+                  <span>
+                    <Percent value={utilizedPct} /> utilization rate
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="card kpiCard tintRed">
+              <div className="kpiTop">
+                <div className="kpiLabel">
+                  <span className="kpiDot red">▲</span>
+                  <span>Leakage</span>
+                </div>
+              </div>
+              <div className="kpiValue">
+                <Percent value={kpis.leakagePct} />
+              </div>
+              <div className="kpiMeta">Mismatch / fraud detected</div>
+            </div>
+          </div>
+
+          {/* Charts */}
+          <div className="twoCol">
+            <div className="card sectionCard">
+              <div className="sectionHead">
+                <h3>Allocation by Income Bracket</h3>
+                <p>Budget vs utilization across income levels (€M)</p>
+              </div>
+
+              <div className="chartBox">
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart data={incomeData} barCategoryGap={16}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                    <XAxis dataKey="bracket" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 12 }} />
+                    <Tooltip formatter={(v) => [`€${Number(v).toFixed(1)}M`, ""]} />
+                    <Legend />
+                    <Bar dataKey="allocated" name="Allocated" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="utilized" name="Utilized" fill="#10b981" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="card sectionCard">
+              <div className="sectionHead">
+                <h3>Allocation by City</h3>
+                <p>Geographic distribution of subsidies (€M)</p>
+              </div>
+
+              <div className="chartBox">
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart data={cityData} layout="vertical" barCategoryGap={14}>
+                    <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+                    <XAxis type="number" tick={{ fontSize: 12 }} />
+                    <YAxis type="category" dataKey="city" tick={{ fontSize: 12 }} width={90} />
+                    <Tooltip formatter={(v) => [`€${Number(v).toFixed(1)}M`, ""]} />
+                    <Legend />
+                    <Bar dataKey="budget" name="Budget" fill="#2563eb" radius={[0, 8, 8, 0]} />
+                    <Bar dataKey="utilized" name="Utilized" fill="#10b981" radius={[0, 8, 8, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Red Flags */}
+          <div className="card sectionCard">
+            <div className="sectionHead">
+              <div className="titleWithIcon">
+                <span className="alertIcon">⚠</span>
+                <div>
+                  <h3>Subsidy Red Flags</h3>
+                  <p>Anomalies and potential fraud indicators</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flagGrid">
+              {redFlags.map((f) => (
+                <div className="flagCard" key={f.title}>
+                  <div className="flagTitle">{f.title}</div>
+                  <div className="flagRow">
+                    <div className="flagCases">
+                      <span className="flagNum">{f.cases}</span>{" "}
+                      <span className="flagSmall">cases</span>
                     </div>
-                    <div className="subsidy-iconBox" aria-hidden="true">
-                      ₹
-                    </div>
+                    <div className="flagAmt">{f.amount}</div>
                   </div>
                 </div>
-                <div className="subsidy-card__content">
-                  <div className="subsidy-kpiValue">{k.value}</div>
-                </div>
-              </div>
-            </TooltipWrap>
-          ))}
-        </section>
-
-        {/* Row 2 */}
-        <section className="subsidy-grid subsidy-grid--row3 subsidy-mt">
-          {/* Bar Chart */}
-          <TooltipWrap
-            title="Land Titles Issued (in '000s)"
-            desc="Annual count of land titles issued (thousands)."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">
-                  Land Titles Issued <span className="subsidy-mini">(in '000s)</span>
-                </h3>
-              </div>
-              <div className="subsidy-card__content">
-                <div className="subsidy-chartBox">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={landTitlesIssued} margin={{ left: 6, right: 6, top: 10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="year" tickLine={false} axisLine={false} />
-                      <YAxis tickLine={false} axisLine={false} />
-                      <ReTooltip
-                        formatter={(v) => [`${v}k`, "Titles"]}
-                        labelFormatter={(l) => `Year: ${l}`}
-                      />
-                      <Bar dataKey="titlesK" radius={[10, 10, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              ))}
             </div>
-          </TooltipWrap>
+          </div>
 
-          {/* Region Utilization */}
-          <TooltipWrap
-            title="Subsidy Utilization by Region"
-            desc="Share of allocated subsidy funds utilized by region (%)."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Subsidy Utilization by Region</h3>
-                <p className="subsidy-cardDesc">Percent utilization</p>
-              </div>
-              <div className="subsidy-card__content subsidy-stack">
-                {utilizationByRegion.map((r) => (
-                  <div key={r.region} className="subsidy-utilItem">
-                    <div className="subsidy-utilRow">
-                      <div className="subsidy-utilLabel">{r.region}</div>
-                      <div className="subsidy-utilValue">{r.utilization}%</div>
-                    </div>
-                    <div className="subsidy-progress">
-                      <div
-                        className="subsidy-progress__fill"
-                        style={{ width: `${r.utilization}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Outcome Tracking */}
+          <div className="card sectionCard">
+            <div className="sectionHead">
+              <h3>Outcome Tracking</h3>
+              <p>Measuring subsidy effectiveness and impact</p>
             </div>
-          </TooltipWrap>
 
-          {/* Satisfaction */}
-          <TooltipWrap
-            title="Satisfaction Rate"
-            desc="Beneficiary satisfaction score from feedback surveys (%)."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Satisfaction Rate</h3>
-                <p className="subsidy-cardDesc">12-month trend</p>
-              </div>
-              <div className="subsidy-card__content">
-                <div className="subsidy-satisfactionRow">
-                  <div>
-                    <div className="subsidy-satisfactionValue">{satisfactionRate}%</div>
-                    <div className="subsidy-note">Survey-based rating</div>
+            {/* ✅ Merged: Units Delivered + Delivery Rate into ONE card */}
+            <div className="outcomeGrid">
+              <div className="miniCard mergedOutcome">
+                <div className="mergedTop">
+                  <div className="miniIcon green">◎</div>
+                  <div className="mergedPct">{outcome.deliveryRate.toFixed(1)}%</div>
+                </div>
+
+                <div className="mergedLabel">Delivery Rate</div>
+                <div className="mergedDelta">↗ +{outcome.deliveryDelta.toFixed(1)}% vs last year</div>
+
+                <div className="mergedNums">
+                  <div className="mergedNumItem">
+                    <div className="mergedNum">{outcome.unitsDelivered.toLocaleString()}</div>
+                    <div className="mergedSub">Delivered</div>
                   </div>
-                  <div className="subsidy-sparkBox">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={satisfactionTrend} margin={{ left: 0, right: 0, top: 10, bottom: 0 }}>
-                        <ReTooltip
-                          formatter={(v) => [`${v}%`, "Satisfaction"]}
-                          labelFormatter={(l) => `Month: ${l}`}
-                        />
-                        <Area dataKey="v" type="monotone" strokeWidth={2} fillOpacity={0.18} />
-                      </AreaChart>
-                    </ResponsiveContainer>
+
+                  <div className="mergedDivider" />
+
+                  <div className="mergedNumItem">
+                    <div className="mergedNum">{outcome.totalSubsidized.toLocaleString()}</div>
+                    <div className="mergedSub">Subsidized</div>
                   </div>
                 </div>
               </div>
             </div>
-          </TooltipWrap>
-        </section>
 
-        {/* Row 3 */}
-        <section className="subsidy-grid subsidy-grid--row3 subsidy-mt">
-          {/* Impact */}
-          <TooltipWrap
-            title="Income Level Impact"
-            desc="Breakdown of beneficiaries by income/occupation segments."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Income Level Impact</h3>
-                <p className="subsidy-cardDesc">Key beneficiary segments</p>
+            <div className="satisfaction">
+              <div className="satLeft">
+                <span className="star">☆</span>
+                <div className="satTitle">Beneficiary Satisfaction Score</div>
               </div>
-              <div className="subsidy-card__content subsidy-stack">
-                {impactTiles.map((t) => (
-                  <TooltipWrap key={t.label} title={t.label} desc={t.hint}>
-                    <div className="subsidy-impactTile">
-                      <div className="subsidy-impactIcon" aria-hidden="true">
-                        ✓
-                      </div>
-                      <div className="subsidy-impactText">
-                        <div className="subsidy-impactLabel">{t.label}</div>
-                        <div className="subsidy-impactValue">{t.value}</div>
-                      </div>
-                    </div>
-                  </TooltipWrap>
-                ))}
-              </div>
-            </div>
-          </TooltipWrap>
 
-          {/* Formalization */}
-          <TooltipWrap
-            title="Land Formalization Success"
-            desc="Outputs achieved through formalization: new titles and dispute resolutions."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Land Formalization Success</h3>
-                <p className="subsidy-cardDesc">Progress vs annual target</p>
-              </div>
-              <div className="subsidy-card__content subsidy-stack">
-                {formalization.map((x) => (
-                  <ProgressBar key={x.label} label={x.label} value={x.pct} hint={x.hint} />
-                ))}
-              </div>
-            </div>
-          </TooltipWrap>
-
-          {/* Productivity */}
-          <TooltipWrap
-            title="Increase in Agricultural Productivity"
-            desc="Estimated increase in productivity in serviced areas."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Increase in Agricultural Productivity</h3>
-                <p className="subsidy-cardDesc">Estimated impact</p>
-              </div>
-              <div className="subsidy-card__content">
-                <div className="subsidy-bigMetric">
-                  <div className="subsidy-bigMetricValue">{productivityGrowth}%</div>
-                  <div className="subsidy-note">Growth</div>
-                </div>
-              </div>
-            </div>
-          </TooltipWrap>
-        </section>
-
-        {/* Row 4 */}
-        <section className="subsidy-grid subsidy-grid--row2 subsidy-mt">
-          {/* Fraud */}
-          <TooltipWrap
-            title="Fraudulent Claims Prevented"
-            desc="Flagged/blocked fraudulent or duplicate subsidy claims."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Fraudulent Claims Prevented</h3>
-                <p className="subsidy-cardDesc">Integrity controls</p>
-              </div>
-              <div className="subsidy-card__content">
-                <div className="subsidy-bigMetric">
-                  <div className="subsidy-bigMetricValue">{formatNumber(fraudCasesStopped)}</div>
-                  <div className="subsidy-note">Cases stopped</div>
-                </div>
-              </div>
-            </div>
-          </TooltipWrap>
-
-          {/* Funds Utilization */}
-          <TooltipWrap
-            title="Funds Utilization Rate"
-            desc="Funds utilization efficiency (spent/allocated) for the period."
-          >
-            <div className="subsidy-card">
-              <div className="subsidy-card__header">
-                <h3 className="subsidy-cardTitle">Funds Utilization Rate</h3>
-                <p className="subsidy-cardDesc">Allocated → utilized</p>
-              </div>
-              <div className="subsidy-card__content">
-                <div className="subsidy-bigMetric">
-                  <div className="subsidy-bigMetricValue">{fundsUtilRate}%</div>
-                  <div className="subsidy-note">Efficiency</div>
-                </div>
-                <div className="subsidy-mtSmall">
-                  <div className="subsidy-progress">
+              <div className="satRight">
+                <div className="satScore">{outcome.satisfaction.toFixed(1)}/10</div>
+                <div className="satBar">
+                  <div className="satTrack">
                     <div
-                      className="subsidy-progress__fill"
-                      style={{ width: `${fundsUtilRate}%` }}
+                      className="satFill"
+                      style={{
+                        width: `${clamp((outcome.satisfaction / 10) * 100, 0, 100)}%`,
+                      }}
                     />
                   </div>
                 </div>
               </div>
             </div>
-          </TooltipWrap>
-        </section>
+          </div>
 
-        <div className="subsidy-tip">
-          Replace sample values with live API data. Tooltips and layout are ready.
+          {/* Eligibility Matrix */}
+          <div className="card sectionCard">
+            <div className="sectionHead">
+              <h3>Eligibility Matrix</h3>
+              <p>Cross-filter: Income × Property Size × Location × First-time buyer</p>
+            </div>
+
+            <div className="tableWrap">
+              <table className="matrix">
+                <thead>
+                  <tr>
+                    <th>Income Bracket</th>
+                    <th>Allocated</th>
+                    <th>Utilized</th>
+                    <th>Beneficiaries</th>
+                    <th>Utilization %</th>
+                    <th>Leakage %</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {eligibilityRows.map((r) => (
+                    <tr key={r.bracket}>
+                      <td className="tdStrong">{r.bracket}</td>
+                      <td>
+                        <Currency value={r.allocated} />
+                      </td>
+                      <td>
+                        <Currency value={r.utilized} />
+                      </td>
+                      <td>{r.beneficiaries.toLocaleString()}</td>
+                      <td>
+                        <div className="utilCell">
+                          <div className="utilTrack">
+                            <div
+                              className="utilFill"
+                              style={{ width: `${clamp(r.utilizationPct, 0, 100)}%` }}
+                            />
+                          </div>
+                          <div className="utilPct">{r.utilizationPct}%</div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`pill ${leakageTone(r.leakagePct)}`}>
+                          {r.leakagePct.toFixed(1)}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="pageFooterPad" />
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

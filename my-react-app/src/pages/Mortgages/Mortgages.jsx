@@ -1,3 +1,4 @@
+// Mortgages.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import "./mortgages.css";
 import {
@@ -403,7 +404,11 @@ export default function Mortgages() {
                       <Cell key={`ym-mort-pie-${entry.name}`} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <ReTooltip content={({ active, payload, label }) => <YmMortTooltipBox active={active} payload={payload} label={label} />} />
+                  <ReTooltip
+                    content={({ active, payload, label }) => (
+                      <YmMortTooltipBox active={active} payload={payload} label={label} />
+                    )}
+                  />
                   <Legend verticalAlign="bottom" height={40} />
                 </PieChart>
               </ResponsiveContainer>
@@ -418,7 +423,11 @@ export default function Mortgages() {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="bank" tick={{ fontSize: 12 }} interval={0} height={60} angle={-18} textAnchor="end" />
                   <YAxis allowDecimals={false} />
-                  <ReTooltip content={({ active, payload, label }) => <YmMortTooltipBox active={active} payload={payload} label={label} />} />
+                  <ReTooltip
+                    content={({ active, payload, label }) => (
+                      <YmMortTooltipBox active={active} payload={payload} label={label} />
+                    )}
+                  />
                   <Bar dataKey="count" name="Mortgages" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

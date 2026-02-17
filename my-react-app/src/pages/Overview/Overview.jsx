@@ -1,659 +1,836 @@
 // Overview.jsx
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import "./Overview.css";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  BarChart,
-  Bar,
-  Legend,
-} from "recharts";
 
-/**
- * Overview page (responsive)
- * - Unique namespace: ovrx-*
- * - Breadcrumb + Back button: "Main Dashboard > Overview"
- * - Search by ID/Name (place)
- * - Region filter (Serbia districts/cities)
- * - Time range filter: 7/30/90/1y/All time
- * - Regional Heat Map toggles (Disputes / Transfers / Processing)
- * - Monthly trends + hover tooltips
- * - Two bar charts w/ hover tooltips
- *
- * Props:
- *  - onBack?: () => void
- */
-export default function Overview({ onBack }) {
-  const [ovrxQuery, setOvrxQuery] = useState("");
-  const [ovrxRegion, setOvrxRegion] = useState("All Regions");
-  const [ovrxRange, setOvrxRange] = useState("Last 30 days");
-  const [ovrxHeatMode, setOvrxHeatMode] = useState("Processing"); // "Disputes" | "Transfers" | "Processing"
+/** =========
+ *  UNIQUE ROOT (do not change)
+ *  ========= */
+const ROOT_ID = "yro-registry-overview-v4";
 
-  const OVRX_REGION_OPTIONS = useMemo(
-    () => [
-      "All Regions",
-      // Reference-image districts / key areas
-      "Belgrade",
-      "Vojvodina",
-      "Šumadija",
-      "Kolubara",
-      "Zlatibor",
-      "Podunavlje",
-      "Braničevo",
-      "Nišava",
-      "Jablanica",
-      "Pčinja",
-      // Extra Serbia districts (practical list)
-      "Mačva",
-      "Moravica",
-      "Raška",
-      "Rasina",
-      "Pomoravlje",
-      "Bor",
-      "Zaječar",
-      "Toplica",
-      "Pirot",
-      // Vojvodina districts
-      "Srem",
-      "South Bačka",
-      "North Bačka",
-      "West Bačka",
-      "North Banat",
-      "Central Banat",
-      "South Banat",
-    ],
-    []
-  );
+/** =========
+ *  CONSTANTS / REGIONS (Serbia)
+ *  ========= */
+const REGIONS = [
+  "All Regions",
+  "Vojvodina",
+  "Belgrade",
+  "Braničevo",
+  "Podunavlje",
+  "Nišava",
+  "Jablanica",
+  "Pčinja",
+  "Šumadija",
+  "Kolubara",
+  "Zlatibor",
+];
 
-  // Bubble points positioned to visually resemble the reference layout
-  const OVRX_MAP_POINTS = useMemo(
-    () => [
-      { id: "VOJ", name: "Vojvodina", region: "Vojvodina", x: 52, y: 18, disputes: 88, transfers: 160, processing: 120 },
-      { id: "BG", name: "Belgrade", region: "Belgrade", x: 52, y: 43, disputes: 140, transfers: 260, processing: 210 },
-      { id: "BRN", name: "Braničevo", region: "Braničevo", x: 72, y: 41, disputes: 110, transfers: 190, processing: 170 },
-      { id: "POD", name: "Podunavlje", region: "Podunavlje", x: 63, y: 47, disputes: 72, transfers: 140, processing: 105 },
-      { id: "SUM", name: "Šumadija", region: "Šumadija", x: 44, y: 55, disputes: 64, transfers: 118, processing: 96 },
-      { id: "KOL", name: "Kolubara", region: "Kolubara", x: 30, y: 52, disputes: 58, transfers: 95, processing: 70 },
-      { id: "ZLA", name: "Zlatibor", region: "Zlatibor", x: 22, y: 62, disputes: 76, transfers: 88, processing: 92 },
-      { id: "NIS", name: "Nišava", region: "Nišava", x: 66, y: 64, disputes: 102, transfers: 120, processing: 140 },
-      { id: "JAB", name: "Jablanica", region: "Jablanica", x: 56, y: 78, disputes: 86, transfers: 90, processing: 110 },
-      { id: "PCN", name: "Pčinja", region: "Pčinja", x: 70, y: 86, disputes: 92, transfers: 105, processing: 130 },
-    ],
-    []
-  );
+const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb"];
 
-  // Mock DB so filters truly affect totals & charts
-  const OVRX_EVENTS_DB = useMemo(() => {
-    const today = new Date();
-    const daysBack = 540; // ~18 months
-    const items = [];
-    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const MAP_PINS = [
+  { label: "Vojvodina", x: "48%", y: "22%", c: "V" },
+  { label: "Belgrade", x: "47%", y: "46%", c: "B" },
+  { label: "Braničevo", x: "69%", y: "47%", c: "B" },
+  { label: "Podunavlje", x: "58%", y: "52%", c: "P" },
+  { label: "Nišava", x: "66%", y: "69%", c: "N" },
+  { label: "Jablanica", x: "53%", y: "83%", c: "J" },
+  { label: "Pčinja", x: "76%", y: "86%", c: "P" },
+  { label: "Šumadija", x: "39%", y: "59%", c: "Š" },
+  { label: "Kolubara", x: "26%", y: "56%", c: "K" },
+  { label: "Zlatibor", x: "18%", y: "66%", c: "Z" },
+];
 
-    for (let i = 0; i < 2200; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - rand(0, daysBack));
-      const p = OVRX_MAP_POINTS[rand(0, OVRX_MAP_POINTS.length - 1)];
-      const typeRoll = rand(1, 100);
-      const type = typeRoll <= 24 ? "dispute" : typeRoll <= 68 ? "transfer" : "mortgage";
-      const processingMs = rand(600, 5200);
+/** =========
+ *  HELPERS
+ *  ========= */
+function hash01(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 2 ** 32;
+}
+function clamp(n, a, b) {
+  return Math.max(a, Math.min(b, n));
+}
+function formatDots(num) {
+  const s = Math.round(num).toString();
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+function series(seed, n, min, max, wobble = 0.25) {
+  const base = hash01(seed);
+  const out = [];
+  let prev = min + (max - min) * base;
+  for (let i = 0; i < n; i++) {
+    const r = hash01(`${seed}|${i}`);
+    const drift = (r - 0.5) * (max - min) * wobble;
+    prev = clamp(prev + drift, min, max);
+    out.push(prev);
+  }
+  return out;
+}
+function pathFromSeries(xs, ys, baselineY) {
+  let d = `M${xs[0]},${ys[0]}`;
+  for (let i = 1; i < xs.length; i++) d += ` L${xs[i]},${ys[i]}`;
+  d += ` L${xs[xs.length - 1]},${baselineY} L${xs[0]},${baselineY} Z`;
+  return d;
+}
+function polarToXY(cx, cy, r, angleDeg) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+function donutArcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  const p1 = polarToXY(cx, cy, rOuter, startAngle);
+  const p2 = polarToXY(cx, cy, rOuter, endAngle);
+  const p3 = polarToXY(cx, cy, rInner, endAngle);
+  const p4 = polarToXY(cx, cy, rInner, startAngle);
+  return [
+    `M ${p1.x} ${p1.y}`,
+    `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x} ${p2.y}`,
+    `L ${p3.x} ${p3.y}`,
+    `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x} ${p4.y}`,
+    "Z",
+  ].join(" ");
+}
 
-      items.push({
-        id: `${p.id}-${String(i).padStart(4, "0")}`,
-        place: p.name,
-        region: p.region,
-        type,
-        createdAt: d.toISOString(),
-        processingMs,
-      });
-    }
-    return items;
-  }, [OVRX_MAP_POINTS]);
-
-  const ovrxRangeStart = useMemo(() => {
-    const now = new Date();
-    if (ovrxRange === "Last 7 days") {
-      const d = new Date(now); d.setDate(now.getDate() - 7); return d;
-    }
-    if (ovrxRange === "Last 30 days") {
-      const d = new Date(now); d.setDate(now.getDate() - 30); return d;
-    }
-    if (ovrxRange === "Last 90 days") {
-      const d = new Date(now); d.setDate(now.getDate() - 90); return d;
-    }
-    if (ovrxRange === "Last year") {
-      const d = new Date(now); d.setFullYear(now.getFullYear() - 1); return d;
-    }
-    return null; // All time
-  }, [ovrxRange]);
-
-  const ovrxFilteredEvents = useMemo(() => {
-    const q = ovrxQuery.trim().toLowerCase();
-    return OVRX_EVENTS_DB.filter((e) => {
-      const t = new Date(e.createdAt);
-      if (ovrxRangeStart && t < ovrxRangeStart) return false;
-      if (ovrxRegion !== "All Regions" && e.region !== ovrxRegion) return false;
-      if (!q) return true;
+/** =========
+ *  ICONS
+ *  ========= */
+function Icon({ name }) {
+  switch (name) {
+    case "filter":
       return (
-        e.id.toLowerCase().includes(q) ||
-        e.place.toLowerCase().includes(q) ||
-        e.region.toLowerCase().includes(q)
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
       );
-    });
-  }, [OVRX_EVENTS_DB, ovrxQuery, ovrxRegion, ovrxRangeStart]);
+    case "search":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "chev":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic yro-ic--sm" aria-hidden="true">
+          <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "cal":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M7 3v3M17 3v3M4 8h16M6 11h4M6 15h4M12 11h6M12 15h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case "warn":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M12 3l10 18H2L12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M12 9v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="12" cy="17" r="1" fill="currentColor" />
+        </svg>
+      );
+    case "swap":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M7 7h12l-3-3M17 17H5l3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "doc":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M7 3h7l3 3v15H7V3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M14 3v4h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M9 11h6M9 15h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "pin":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case "pulse":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "clock":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <path d="M12 3l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V7l8-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg viewBox="0 0 24 24" className="yro-ic" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M8.2 12.2l2.3 2.4 5.4-5.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
-  const ovrxKpis = useMemo(() => {
-    const disputes = ovrxFilteredEvents.filter((e) => e.type === "dispute").length;
-    const transfers = ovrxFilteredEvents.filter((e) => e.type === "transfer").length;
-    const mortgages = ovrxFilteredEvents.filter((e) => e.type === "mortgage").length;
-
-    const totalParcelsBase = 1758000;
-    const days = ovrxRangeStart ? ovrxDaysBetween(new Date(), ovrxRangeStart) : 540;
-    const parcels =
-      ovrxRange === "All time"
-        ? totalParcelsBase
-        : Math.max(250000, totalParcelsBase - Math.floor((540 - days) * 900));
-
-    const todayStr = new Date().toDateString();
-    const txToday = ovrxFilteredEvents.filter(
-      (e) => new Date(e.createdAt).toDateString() === todayStr
-    ).length;
-
-    const avgValidation =
-      ovrxFilteredEvents.length === 0
-        ? 0
-        : ovrxFilteredEvents.reduce((a, b) => a + b.processingMs, 0) /
-          ovrxFilteredEvents.length /
-          1000;
-
-    return {
-      activeDisputes: disputes,
-      pendingTransfers: transfers,
-      activeMortgages: mortgages,
-      totalParcels: parcels,
-      txToday,
-      avgValidationSec: avgValidation,
-      activeNodes: 24,
-      uptime: 99.97,
-    };
-  }, [ovrxFilteredEvents, ovrxRange, ovrxRangeStart]);
-
-  const ovrxHeatPoints = useMemo(() => {
-    const placeAgg = new Map();
-    for (const p of OVRX_MAP_POINTS) {
-      placeAgg.set(p.name, { disputes: 0, transfers: 0, processing: 0, count: 0 });
-    }
-
-    for (const e of ovrxFilteredEvents) {
-      const agg = placeAgg.get(e.place);
-      if (!agg) continue;
-      if (e.type === "dispute") agg.disputes += 1;
-      if (e.type === "transfer") agg.transfers += 1;
-      agg.processing += e.processingMs / 1000;
-      agg.count += 1;
-    }
-
-    const metricKey =
-      ovrxHeatMode === "Disputes"
-        ? "disputes"
-        : ovrxHeatMode === "Transfers"
-        ? "transfers"
-        : "processing";
-
-    const computed = OVRX_MAP_POINTS.map((p) => {
-      const agg = placeAgg.get(p.name) || { disputes: 0, transfers: 0, processing: 0, count: 0 };
-      const value =
-        metricKey === "processing"
-          ? agg.count > 0
-            ? agg.processing / agg.count
-            : 0
-          : agg[metricKey];
-      return { ...p, value };
-    });
-
-    const max = Math.max(1, ...computed.map((c) => c.value));
-    return computed.map((c) => ({ ...c, intensity: c.value / max }));
-  }, [OVRX_MAP_POINTS, ovrxFilteredEvents, ovrxHeatMode]);
-
-  const ovrxMonthlySeries = useMemo(() => {
-    const now = new Date();
-    const months = [];
-    for (let i = 7; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        key: `${d.getFullYear()}-${d.getMonth()}`,
-        label: d.toLocaleString(undefined, { month: "short" }),
-        transfers: 0,
-        disputes: 0,
-        mortgages: 0,
-      });
-    }
-
-    const bucket = new Map(months.map((m) => [m.key, m]));
-    for (const e of ovrxFilteredEvents) {
-      const d = new Date(e.createdAt);
-      const key = `${d.getFullYear()}-${d.getMonth()}`;
-      const b = bucket.get(key);
-      if (!b) continue;
-      if (e.type === "transfer") b.transfers += 1;
-      if (e.type === "dispute") b.disputes += 1;
-      if (e.type === "mortgage") b.mortgages += 1;
-    }
-
-    return months;
-  }, [ovrxFilteredEvents]);
-
-  const ovrxTransfersByType = useMemo(() => {
-    const cats = [
-      { type: "Sale", count: 0 },
-      { type: "Inheritance", count: 0 },
-      { type: "Subdivision", count: 0 },
-      { type: "Donation", count: 0 },
-    ];
-    const transfers = ovrxFilteredEvents.filter((e) => e.type === "transfer");
-    for (const t of transfers) {
-      const idx = ovrxHashToIndex(t.id, cats.length);
-      cats[idx].count += 1;
-    }
-    return cats;
-  }, [ovrxFilteredEvents]);
-
-  const ovrxFraudPrevention = useMemo(() => {
-    return ovrxMonthlySeries.map((m) => ({
-      month: m.label,
-      flagged: Math.max(0, Math.round(m.disputes * 0.08 + m.transfers * 0.03)),
-    }));
-  }, [ovrxMonthlySeries]);
-
-  const ovrxHandleBack = () => {
-    if (typeof onBack === "function") onBack();
-    else window.history.back();
-  };
-
+/** =========
+ *  UI PARTS
+ *  ========= */
+function StatCard({ title, value, delta, deltaType = "down", icon, iconTone = "amber", sub }) {
   return (
-    <div id="ovrx-root" className="ovrx-page">
-      {/* Header */}
-      <div className="ovrx-topbar">
-        <div className="ovrx-titleWrap">
-          <button className="ovrx-backBtn" onClick={ovrxHandleBack} aria-label="Back to main dashboard">
-            ←
-          </button>
-          <div>
-            <div className="ovrx-breadcrumb">
-              <span className="ovrx-bcLink" onClick={ovrxHandleBack} role="button" tabIndex={0}>
-                Main Dashboard
-              </span>
-              <span className="ovrx-bcSep">›</span>
-              <span className="ovrx-bcCurrent">Overview</span>
-            </div>
-            <h1 className="ovrx-title">Registry Overview</h1>
-            <p className="ovrx-subtitle">Real-time land registry system monitoring</p>
-          </div>
-        </div>
-
-        <div className="ovrx-statusPill" title="System Online">
-          <span className="ovrx-statusDot" />
-          System Online
+    <div className="yro-card yro-stat" tabIndex={0}>
+      <div className="yro-stat__head">
+        <div className="yro-stat__title">{title}</div>
+        <div className={`yro-badgeIcon yro-badgeIcon--${iconTone}`}>
+          <Icon name={icon} />
         </div>
       </div>
-
-      {/* Filters */}
-      <div className="ovrx-card ovrx-filters">
-        <div className="ovrx-filtersHead">
-          <div className="ovrx-filtersLabel">
-            <span className="ovrx-filterIcon">⎇</span>
-            Filters
-          </div>
-
-          <button
-            className="ovrx-linkBtn"
-            onClick={() => {
-              setOvrxQuery("");
-              setOvrxRegion("All Regions");
-              setOvrxRange("Last 30 days");
-            }}
-          >
-            ✕ Reset filters
-          </button>
+      <div className="yro-stat__value">{value}</div>
+      {delta ? (
+        <div className={`yro-stat__delta yro-stat__delta--${deltaType}`}>
+          <span className="yro-deltaArrow">{deltaType === "up" ? "↗" : "↘"}</span>
+          {delta} <span className="yro-muted">vs last month</span>
         </div>
-
-        <div className="ovrx-filterRow">
-          <div className="ovrx-inputWrap">
-            <span className="ovrx-inputIcon">⌕</span>
-            <input
-              className="ovrx-input"
-              value={ovrxQuery}
-              onChange={(e) => setOvrxQuery(e.target.value)}
-              placeholder="Search by ID or name..."
-            />
-          </div>
-
-          <div className="ovrx-selectWrap">
-            <select className="ovrx-select" value={ovrxRegion} onChange={(e) => setOvrxRegion(e.target.value)}>
-              {OVRX_REGION_OPTIONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-            <span className="ovrx-selectCaret">▾</span>
-          </div>
-
-          <div className="ovrx-selectWrap">
-            <select className="ovrx-select" value={ovrxRange} onChange={(e) => setOvrxRange(e.target.value)}>
-              <option>Last 7 days</option>
-              <option>Last 30 days</option>
-              <option>Last 90 days</option>
-              <option>Last year</option>
-              <option>All time</option>
-            </select>
-            <span className="ovrx-selectCaret">▾</span>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI cards */}
-      <div className="ovrx-kpiGrid">
-        <OvrxKpiCard
-          title="Active Disputes"
-          value={ovrxFormatInt(ovrxKpis.activeDisputes)}
-          delta="-8.2%"
-          deltaType="down"
-          icon="⚠"
-        />
-        <OvrxKpiCard
-          title="Pending Transfers"
-          value={ovrxFormatInt(ovrxKpis.pendingTransfers)}
-          delta="+12.5%"
-          deltaType="up"
-          icon="⇄"
-        />
-        <OvrxKpiCard
-          title="Active Mortgages"
-          value={ovrxFormatInt(ovrxKpis.activeMortgages)}
-          delta="+5.3%"
-          deltaType="up"
-          icon="▦"
-        />
-        <OvrxKpiCard
-          title="Total Parcels"
-          value={ovrxFormatInt(ovrxKpis.totalParcels)}
-          sub="Registered in system"
-          icon="⌁"
-        />
-
-        <OvrxMiniStat title="Transactions Today" value={ovrxFormatInt(ovrxKpis.txToday)} icon="∿" />
-        <OvrxMiniStat title="Avg Validation" value={`${ovrxKpis.avgValidationSec.toFixed(1)}s`} icon="⏱" />
-        <OvrxMiniStat title="Active Nodes" value={ovrxFormatInt(ovrxKpis.activeNodes)} icon="🛡" />
-        <OvrxMiniStat title="System Uptime" value={`${ovrxKpis.uptime.toFixed(2)}%`} icon="☑" />
-      </div>
-
-      {/* Charts row */}
-      <div className="ovrx-mainGrid">
-        {/* Heat map */}
-        <div className="ovrx-card ovrx-heatCard">
-          <div className="ovrx-cardHead">
-            <h3 className="ovrx-cardTitle">Regional Heat Map</h3>
-            <div className="ovrx-tabs">
-              {["Disputes", "Transfers", "Processing"].map((t) => (
-                <button
-                  key={t}
-                  className={`ovrx-tab ${ovrxHeatMode === t ? "ovrx-is-active" : ""}`}
-                  onClick={() => setOvrxHeatMode(t)}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="ovrx-mapWrap" aria-label="Serbia heat map">
-            <div className="ovrx-mapShape" />
-
-            {ovrxHeatPoints
-              .filter((p) => ovrxRegion === "All Regions" || p.region === ovrxRegion)
-              .filter((p) => {
-                const q = ovrxQuery.trim().toLowerCase();
-                if (!q) return true;
-                return (
-                  p.id.toLowerCase().includes(q) ||
-                  p.name.toLowerCase().includes(q) ||
-                  p.region.toLowerCase().includes(q)
-                );
-              })
-              .map((p) => (
-                <OvrxMapBubble key={p.id} point={p} mode={ovrxHeatMode} />
-              ))}
-
-            <div className="ovrx-mapLegend">
-              <div className="ovrx-legendTitle">{ovrxHeatMode}</div>
-              <div className="ovrx-legendScale">
-                <span>Low</span>
-                <div className="ovrx-legendBar" />
-                <span>High</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Donut */}
-        <div className="ovrx-card ovrx-donutCard">
-          <h3 className="ovrx-cardTitle">Disputes by Type</h3>
-
-          <div className="ovrx-donutWrap">
-            <OvrxDonut />
-            <div className="ovrx-donutLabels">
-              <OvrxDonutLegendItem label="Ownership" value="38%" />
-              <OvrxDonutLegendItem label="Boundary" value="28%" />
-              <OvrxDonutLegendItem label="Inheritance" value="22%" />
-              <OvrxDonutLegendItem label="Encumbrance" value="12%" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Monthly trends */}
-      <div className="ovrx-card ovrx-trendsCard">
-        <div className="ovrx-cardHead">
-          <h3 className="ovrx-cardTitle">Monthly Activity Trends</h3>
-        </div>
-
-        <div className="ovrx-chartWrap">
-          <ResponsiveContainer width="100%" height={280}>
-            <AreaChart data={ovrxMonthlySeries} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
-              <CartesianGrid strokeDasharray="4 4" />
-              <XAxis dataKey="label" />
-              <YAxis />
-              <Tooltip content={<OvrxTrendsTooltip />} />
-              <Legend />
-              <Area type="monotone" dataKey="transfers" stackId="1" strokeWidth={2} />
-              <Area type="monotone" dataKey="disputes" stackId="1" strokeWidth={2} />
-              <Area type="monotone" dataKey="mortgages" stackId="1" strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Bottom charts */}
-      <div className="ovrx-bottomGrid">
-        <div className="ovrx-card">
-          <div className="ovrx-cardHead">
-            <h3 className="ovrx-cardTitle">Transfers by Type</h3>
-          </div>
-          <div className="ovrx-chartWrap">
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={ovrxTransfersByType} layout="vertical" margin={{ top: 10, right: 20, bottom: 10, left: 40 }}>
-                <CartesianGrid strokeDasharray="4 4" />
-                <XAxis type="number" />
-                <YAxis dataKey="type" type="category" width={90} />
-                <Tooltip content={<OvrxSimpleTooltip />} />
-                <Bar dataKey="count" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="ovrx-card">
-          <div className="ovrx-cardHead">
-            <h3 className="ovrx-cardTitle">Fraud Prevention</h3>
-          </div>
-          <div className="ovrx-chartWrap">
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={ovrxFraudPrevention} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
-                <CartesianGrid strokeDasharray="4 4" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip content={<OvrxSimpleTooltip />} />
-                <Bar dataKey="flagged" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      <div className="ovrx-footerSpace" />
+      ) : (
+        <div className="yro-stat__sub yro-muted">{sub || "Registered in system"}</div>
+      )}
     </div>
   );
 }
 
-/* ------------------------- Components ------------------------- */
-
-function OvrxKpiCard({ title, value, delta, deltaType, sub, icon }) {
+function MiniCard({ value, label, icon, tone = "teal" }) {
   return (
-    <div className="ovrx-card ovrx-kpiCard">
-      <div className="ovrx-kpiTop">
-        <div>
-          <div className="ovrx-kpiTitle">{title}</div>
-          <div className="ovrx-kpiValue">{value}</div>
-          {sub ? <div className="ovrx-kpiSub">{sub}</div> : null}
-          {delta ? (
-            <div className={`ovrx-kpiDelta ${deltaType === "up" ? "ovrx-is-up" : "ovrx-is-down"}`}>
-              <span className="ovrx-deltaArrow">{deltaType === "up" ? "▲" : "▼"}</span>
-              {delta}
-              <span className="ovrx-kpiVs"> vs last month</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="ovrx-kpiIcon" aria-hidden="true">
-          {icon}
-        </div>
+    <div className="yro-card yro-mini" tabIndex={0}>
+      <div className={`yro-mini__ic yro-mini__ic--${tone}`}>
+        <Icon name={icon} />
+      </div>
+      <div className="yro-mini__meta">
+        <div className="yro-mini__value">{value}</div>
+        <div className="yro-mini__label yro-muted">{label}</div>
       </div>
     </div>
   );
 }
 
-function OvrxMiniStat({ title, value, icon }) {
+function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="ovrx-card ovrx-miniCard">
-      <div className="ovrx-miniIcon" aria-hidden="true">
-        {icon}
-      </div>
-      <div>
-        <div className="ovrx-miniValue">{value}</div>
-        <div className="ovrx-miniTitle">{title}</div>
-      </div>
-    </div>
-  );
-}
-
-function OvrxMapBubble({ point, mode }) {
-  const size = 18 + point.intensity * 22;
-  const hueClass =
-    point.intensity > 0.72 ? "ovrx-is-hot" : point.intensity > 0.42 ? "ovrx-is-warm" : "ovrx-is-cool";
-
-  const valueLabel =
-    mode === "Processing" ? `${point.value.toFixed(1)}s avg` : `${ovrxFormatInt(Math.round(point.value))}`;
-
-  return (
-    <div
-      className={`ovrx-bubble ${hueClass}`}
-      style={{ left: `${point.x}%`, top: `${point.y}%`, width: size, height: size }}
-      title={`${point.name} • ${mode}: ${valueLabel}`}
-    >
-      <span className="ovrx-bubbleLetter">{point.id.slice(0, 1)}</span>
-      <div className="ovrx-bubbleTag">
-        <div className="ovrx-bubbleName">{point.name}</div>
-        <div className="ovrx-bubbleMetric">
-          {mode}: <b>{valueLabel}</b>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function OvrxTrendsTooltip({ active, payload, label }) {
-  if (!active || !payload || !payload.length) return null;
-  const item = payload[0]?.payload;
-  return (
-    <div className="ovrx-tooltip">
-      <div className="ovrx-tooltipTitle">{label}</div>
-      <div className="ovrx-tooltipRow">
-        <span>Transfers</span>
-        <b>{ovrxFormatInt(item.transfers)}</b>
-      </div>
-      <div className="ovrx-tooltipRow">
-        <span>Disputes</span>
-        <b>{ovrxFormatInt(item.disputes)}</b>
-      </div>
-      <div className="ovrx-tooltipRow">
-        <span>Mortgages</span>
-        <b>{ovrxFormatInt(item.mortgages)}</b>
-      </div>
-    </div>
-  );
-}
-
-function OvrxSimpleTooltip({ active, payload, label }) {
-  if (!active || !payload || !payload.length) return null;
-  return (
-    <div className="ovrx-tooltip">
-      <div className="ovrx-tooltipTitle">{label}</div>
-      {payload.map((p) => (
-        <div className="ovrx-tooltipRow" key={p.dataKey}>
-          <span>{p.dataKey}</span>
-          <b>{ovrxFormatInt(p.value)}</b>
-        </div>
+    <div className="yro-tabs" role="tablist" aria-label="Heatmap Tabs">
+      {tabs.map((t) => (
+        <button key={t} className={`yro-tab ${t === active ? "is-active" : ""}`} type="button" onClick={() => onChange(t)}>
+          {t}
+        </button>
       ))}
     </div>
   );
 }
 
-function OvrxDonut() {
+function Select({ value, options, onChange, leftIcon }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="ovrx-donut" aria-hidden="true">
-      <div className="ovrx-donutInner" />
+    <div className="yro-selectWrap">
+      <button className={`yro-select ${open ? "is-open" : ""}`} type="button" onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)}>
+        {leftIcon ? <span className="yro-select__left">{leftIcon}</span> : null}
+        <span className="yro-select__value" title={value}>
+          {value}
+        </span>
+        <Icon name="chev" />
+      </button>
+
+      {open ? (
+        <div className="yro-menu" role="listbox">
+          {options.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              className={`yro-menuItem ${opt === value ? "is-active" : ""}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                onChange(opt);
+                setOpen(false);
+              }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function OvrxDonutLegendItem({ label, value }) {
+/** =========
+ *  HEATMAP
+ *  ========= */
+function Heatmap({ activeRegion, mode, intensityByRegion }) {
+  const isAll = activeRegion === "All Regions";
+  const legendTitle = mode === "Disputes" ? "Dispute Rate" : mode === "Transfers" ? "Transfer Load" : "Processing Load";
+
   return (
-    <div className="ovrx-donutItem">
-      <div className="ovrx-donutLabel">{label}</div>
-      <div className="ovrx-donutValue">{value}</div>
+    <div className="yro-heatmap">
+      <div className="yro-mapStage">
+        <div className="yro-mapOutline" />
+        <div className="yro-mapMode">{mode}</div>
+
+        {MAP_PINS.map((p) => {
+          const active = activeRegion === p.label;
+          const dim = !isAll && !active;
+
+          const intensity = intensityByRegion[p.label] ?? 0.3;
+          const level = intensity < 0.34 ? "low" : intensity < 0.67 ? "med" : "high";
+
+          return (
+            <button
+              key={p.label}
+              type="button"
+              className={`yro-pin ${active ? "is-active" : ""} ${dim ? "is-dim" : ""}`}
+              style={{ left: p.x, top: p.y }}
+              title={`${p.label} • ${legendTitle}: ${Math.round(intensity * 100)}%`}
+            >
+              <span className={`yro-pin__dot yro-pin__dot--${level}`}>{p.c}</span>
+              <span className="yro-pin__label">{p.label}</span>
+            </button>
+          );
+        })}
+
+        <div className="yro-mapLegend">
+          <div className="yro-mapLegend__title yro-muted">{legendTitle}</div>
+          <div className="yro-mapLegend__row">
+            <span className="yro-pill" title="Low">
+              <span className="yro-pillDot yro-pillDot--low" /> Low
+            </span>
+            <span className="yro-pill" title="Medium">
+              <span className="yro-pillDot yro-pillDot--med" /> Med
+            </span>
+            <span className="yro-pill" title="High">
+              <span className="yro-pillDot yro-pillDot--high" /> High
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ------------------------- Utils ------------------------- */
+/** =========
+ *  DONUT (FIXED hover)
+ *  - Uses a BIG invisible ring hit-area per segment, so hover always triggers.
+ *  - Tooltip uses wrapper ref so it positions correctly even with different layouts.
+ *  ========= */
+function DonutInteractive({ seedKey, onHover, onLeave }) {
+  const raw = useMemo(() => {
+    const a = 20 + Math.round(hash01(seedKey + "|own") * 30);
+    const b = 15 + Math.round(hash01(seedKey + "|bound") * 25);
+    const c = 10 + Math.round(hash01(seedKey + "|inh") * 22);
+    const d = 8 + Math.round(hash01(seedKey + "|enc") * 18);
+    const sum = a + b + c + d;
+    const own = Math.round((a / sum) * 100);
+    const bou = Math.round((b / sum) * 100);
+    const inh = Math.round((c / sum) * 100);
+    const enc = Math.max(1, 100 - (own + bou + inh));
+    return { Ownership: own, Boundary: bou, Inheritance: inh, Encumbrance: enc };
+  }, [seedKey]);
 
-function ovrxFormatInt(n) {
-  const x = Number.isFinite(n) ? Math.round(n) : 0;
-  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const segments = useMemo(() => {
+    const entries = [
+      { k: "Ownership", v: raw.Ownership, cls: "a" },
+      { k: "Boundary", v: raw.Boundary, cls: "b" },
+      { k: "Inheritance", v: raw.Inheritance, cls: "c" },
+      { k: "Encumbrance", v: raw.Encumbrance, cls: "d" },
+    ];
+    let start = 0;
+    return entries.map((e) => {
+      const end = start + (e.v / 100) * 360;
+      const seg = { ...e, start, end };
+      start = end;
+      return seg;
+    });
+  }, [raw]);
+
+  const cx = 110;
+  const cy = 110;
+  const rOuter = 78;
+  const rInner = 52;
+
+  return (
+    <div className="yro-donutWrap">
+      <svg viewBox="0 0 220 220" className="yro-donut2" aria-hidden="true" onMouseLeave={onLeave}>
+        {/* background ring */}
+        <circle className="yro-donut2__bg" cx={cx} cy={cy} r={(rOuter + rInner) / 2} />
+
+        {segments.map((s) => {
+          const midR = (rOuter + rInner) / 2;
+          const hit = donutArcPath(cx, cy, midR + 18, midR - 18, s.start, s.end); // larger hit area
+          const vis = donutArcPath(cx, cy, rOuter, rInner, s.start, s.end);
+          return (
+            <g key={s.k}>
+              {/* invisible hit zone (bigger) */}
+              <path
+                className="yro-donut2__hit"
+                d={hit}
+                onMouseMove={(e) => onHover?.(e, `${s.k}: ${s.v}%`)}
+                onMouseEnter={(e) => onHover?.(e, `${s.k}: ${s.v}%`)}
+              />
+              {/* visible segment */}
+              <path
+                className={`yro-donut2__seg yro-donut2__seg--${s.cls}`}
+                d={vis}
+                onMouseMove={(e) => onHover?.(e, `${s.k}: ${s.v}%`)}
+                onMouseEnter={(e) => onHover?.(e, `${s.k}: ${s.v}%`)}
+              />
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className="yro-donutLabels">
+        <div className="yro-donutLabel yro-muted">Ownership: {raw.Ownership}%</div>
+        <div className="yro-donutLabel yro-muted">Boundary: {raw.Boundary}%</div>
+        <div className="yro-donutLabel yro-muted">Inheritance: {raw.Inheritance}%</div>
+        <div className="yro-donutLabel yro-muted">Encumbrance: {raw.Encumbrance}%</div>
+      </div>
+
+      <div className="yro-legendRow">
+        <div className="yro-leg" title="Ownership">
+          <span className="yro-dot yro-dot--a" /> Ownership
+        </div>
+        <div className="yro-leg" title="Inheritance">
+          <span className="yro-dot yro-dot--c" /> Inheritance
+        </div>
+        <div className="yro-leg" title="Boundary">
+          <span className="yro-dot yro-dot--b" /> Boundary
+        </div>
+        <div className="yro-leg" title="Encumbrance">
+          <span className="yro-dot yro-dot--d" /> Encumbrance
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function ovrxDaysBetween(a, b) {
-  const ms = Math.abs(a.getTime() - b.getTime());
-  return Math.floor(ms / (1000 * 60 * 60 * 24));
+/** =========
+ *  CHARTS (FIX: month labels not overlapping)
+ *  - Added extra bottom padding by increasing viewBox height + placing labels lower.
+ *  ========= */
+function AreaChart({ seedKey, onHover, onLeave }) {
+  const top = series(`${seedKey}|top`, 8, 70, 160, 0.22);
+  const mid = series(`${seedKey}|mid`, 8, 120, 190, 0.22);
+  const low = series(`${seedKey}|low`, 8, 170, 205, 0.18);
+
+  for (let i = 0; i < 8; i++) {
+    const t = top[i];
+    const m = Math.max(mid[i], t + 25);
+    const l = Math.max(low[i], m + 18);
+    top[i] = t;
+    mid[i] = m;
+    low[i] = l;
+  }
+
+  const xs = Array.from({ length: 8 }).map((_, i) => 50 + i * 80);
+  const baseline = 210; // keep chart baseline
+  const labelY = 244; // move labels down
+  const vbH = 260; // more room so labels don't collide/clip
+
+  return (
+    <div className="yro-chartMock">
+      <svg viewBox={`0 0 700 ${vbH}`} className="yro-svgChart" aria-hidden="true" onMouseLeave={onLeave}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <line key={i} x1="50" y1={30 + i * 30} x2="670" y2={30 + i * 30} className="yro-grid" />
+        ))}
+        {Array.from({ length: 8 }).map((_, i) => (
+          <line key={i} x1={50 + i * 80} y1="30" x2={50 + i * 80} y2="200" className="yro-grid" />
+        ))}
+
+        <path className="yro-area yro-area--top" d={pathFromSeries(xs, top, baseline)} />
+        <path className="yro-area yro-area--mid" d={pathFromSeries(xs, mid, baseline)} />
+        <path className="yro-area yro-area--low" d={pathFromSeries(xs, low, baseline)} />
+
+        {MONTHS.map((m, i) => (
+          <text
+            key={m}
+            x={50 + i * 80}
+            y={labelY}
+            className="yro-axisText yro-axisText--hover"
+            textAnchor="middle"
+            onMouseMove={(e) => onHover?.(e, `Month: ${m}`)}
+          >
+            {m}
+          </text>
+        ))}
+        {["3200", "2400", "1600", "800", "0"].map((v, i) => (
+          <text
+            key={v}
+            x="12"
+            y={38 + i * 40}
+            className="yro-axisText yro-axisText--hover"
+            onMouseMove={(e) => onHover?.(e, `Scale: ${v}`)}
+          >
+            {v}
+          </text>
+        ))}
+      </svg>
+    </div>
+  );
 }
 
-function ovrxHashToIndex(str, mod) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-  return h % mod;
+function HBarChart({ seedKey, onHover, onLeave }) {
+  const labels = ["Sale", "Inheritance", "Subdivision", "Donation"];
+  const vals = labels.map((l, i) => Math.round(5 + hash01(`${seedKey}|hbar|${l}|${i}`) * 75));
+  vals[0] = Math.max(vals[0], vals[1] + 25, vals[2] + 35, vals[3] + 45);
+
+  const max = 80;
+  const rows = labels.map((label, idx) => ({
+    label,
+    val: vals[idx],
+    y: 55 + idx * 35,
+    w: (vals[idx] / max) * 360,
+  }));
+
+  return (
+    <div className="yro-chartMock">
+      <svg viewBox="0 0 520 220" className="yro-svgChart" aria-hidden="true" onMouseLeave={onLeave}>
+        <line x1="70" y1="190" x2="500" y2="190" className="yro-axis" />
+        <line x1="70" y1="30" x2="70" y2="190" className="yro-axis" />
+
+        {[0, 20, 40, 60, 80].map((t, i) => (
+          <g key={t}>
+            <line x1={70 + i * 86} y1="190" x2={70 + i * 86} y2="196" className="yro-tick" />
+            <text
+              x={70 + i * 86}
+              y="212"
+              className="yro-axisText yro-axisText--hover"
+              textAnchor="middle"
+              onMouseMove={(e) => onHover?.(e, `X: ${t}`)}
+            >
+              {t}
+            </text>
+          </g>
+        ))}
+
+        {rows.map((b) => (
+          <g key={b.label} className="yro-rowHover">
+            <text x="20" y={b.y + 10} className="yro-axisText yro-axisText--hover" onMouseMove={(e) => onHover?.(e, `${b.label}: ${b.val}`)}>
+              {b.label}
+            </text>
+
+            <rect
+              x="70"
+              y={b.y - 4}
+              width="430"
+              height="30"
+              rx="8"
+              className="yro-rowHit"
+              onMouseMove={(e) => onHover?.(e, `${b.label}: ${b.val}`)}
+            />
+
+            <rect x="70" y={b.y} width={b.w} height="22" rx="6" className="yro-bar" onMouseMove={(e) => onHover?.(e, `${b.label}: ${b.val}`)} />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function VBarChart({ seedKey, onHover, onLeave }) {
+  const vals = MONTHS.map((m, i) => Math.round(2 + hash01(`${seedKey}|vbar|${m}|${i}`) * 14));
+  const max = 16;
+
+  return (
+    <div className="yro-chartMock">
+      <svg viewBox="0 0 520 220" className="yro-svgChart" aria-hidden="true" onMouseLeave={onLeave}>
+        <line x1="60" y1="190" x2="500" y2="190" className="yro-axis" />
+        <line x1="60" y1="30" x2="60" y2="190" className="yro-axis" />
+
+        {[0, 4, 8, 12, 16].map((t, i) => (
+          <g key={t}>
+            <line x1="54" y1={190 - i * 40} x2="60" y2={190 - i * 40} className="yro-tick" />
+            <text x="34" y={194 - i * 40} className="yro-axisText yro-axisText--hover" textAnchor="end" onMouseMove={(e) => onHover?.(e, `Y: ${t}`)}>
+              {t}
+            </text>
+            <line x1="60" y1={190 - i * 40} x2="500" y2={190 - i * 40} className="yro-grid" />
+          </g>
+        ))}
+
+        {MONTHS.map((m, i) => {
+          const v = vals[i];
+          const h = (v / max) * 150;
+          return (
+            <g key={m} className="yro-colHover">
+              <rect x={78 + i * 48} y="30" width="42" height="160" rx="10" className="yro-colHit" onMouseMove={(e) => onHover?.(e, `${m}: ${v}`)} />
+              <rect x={85 + i * 48} y={190 - h} width="28" height={h} rx="6" className="yro-bar" onMouseMove={(e) => onHover?.(e, `${m}: ${v}`)} />
+              <text x={99 + i * 48} y="212" className="yro-axisText yro-axisText--hover" textAnchor="middle" onMouseMove={(e) => onHover?.(e, `${m}: ${v}`)}>
+                {m}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/** =========
+ *  MAIN
+ *  ========= */
+export default function Overview() {
+  const [region, setRegion] = useState("All Regions");
+  const [range, setRange] = useState("Last 30 days");
+  const [search, setSearch] = useState("");
+  const [heatMode, setHeatMode] = useState("Disputes");
+
+  // Tooltip (panel-scoped): FIXED positioning by using panel ref
+  const [tip, setTip] = useState({ show: false, x: 0, y: 0, text: "", panel: "" });
+  const panelRefs = {
+    donut: useRef(null),
+    monthly: useRef(null),
+    hbar: useRef(null),
+    vbar: useRef(null),
+  };
+
+  const showTip = (panel) => (e, text) => {
+    const rootEl = panelRefs[panel]?.current;
+    const rect = rootEl ? rootEl.getBoundingClientRect() : (e.currentTarget.ownerSVGElement || e.currentTarget).getBoundingClientRect();
+    setTip({ show: true, x: e.clientX - rect.left, y: e.clientY - rect.top, text, panel });
+  };
+  const hideTip = () => setTip((t) => ({ ...t, show: false }));
+
+  // Records for search
+  const records = useMemo(() => {
+    const all = [];
+    for (const r of REGIONS.filter((x) => x !== "All Regions")) {
+      const base = hash01(r);
+      const count = 14 + Math.floor(base * 20);
+      for (let i = 1; i <= count; i++) {
+        const n = hash01(`${r}-${i}`);
+        const id = `${r.slice(0, 2).toUpperCase()}-${String(1000 + i).slice(-4)}`;
+        const name = `${r} Parcel ${i}`;
+        all.push({
+          id,
+          name,
+          region: r,
+          dispute: n > 0.78,
+          transfer: n > 0.60 && n <= 0.78,
+          mortgage: n > 0.22 && n <= 0.60,
+        });
+      }
+    }
+    return all;
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return records.filter((rec) => {
+      if (region !== "All Regions" && rec.region !== region) return false;
+      if (!q) return true;
+      return rec.id.toLowerCase().includes(q) || rec.name.toLowerCase().includes(q) || rec.region.toLowerCase().includes(q);
+    });
+  }, [records, region, search]);
+
+  const intensityByRegion = useMemo(() => {
+    const out = {};
+    for (const r of REGIONS.filter((x) => x !== "All Regions")) {
+      const seed = `${heatMode}|${range}|${search.trim().toLowerCase()}|${r}`;
+      const base = hash01(seed);
+      const modeBoost = heatMode === "Disputes" ? 0.12 : heatMode === "Transfers" ? 0.18 : 0.22;
+      out[r] = clamp(base * 0.9 + modeBoost, 0.05, 0.98);
+    }
+    return out;
+  }, [heatMode, range, search]);
+
+  const computed = useMemo(() => {
+    const seedKey = `${region}|${range}|${search.trim().toLowerCase()}|${heatMode}`;
+    const s = hash01(seedKey);
+
+    const disputes = filtered.filter((x) => x.dispute).length + Math.round(s * 6);
+    const transfers = filtered.filter((x) => x.transfer).length + Math.round(hash01(seedKey + "|t") * 7);
+    const mortgages = filtered.filter((x) => x.mortgage).length + Math.round(hash01(seedKey + "|m") * 10);
+
+    const totalParcelsBase = 1758000;
+    const regionFactor = region === "All Regions" ? 1 : clamp(0.07 + hash01(region) * 0.23, 0.08, 0.30);
+    const totalParcels = region === "All Regions" ? totalParcelsBase : Math.round(totalParcelsBase * regionFactor);
+
+    const transactionsToday = Math.round(clamp(filtered.length * (10 + s * 28), 220, 3200));
+    const avgValidation = (1.7 + s * 2.2).toFixed(1) + "s";
+    const nodes = region === "All Regions" ? 24 : Math.round(6 + hash01(region + "|nodes") * 12);
+    const uptime = (99.90 + s * 0.09).toFixed(2) + "%";
+
+    const deltaDisputes = (3.5 + hash01(seedKey + "|d") * 10).toFixed(1) + "%";
+    const deltaTransfers = (4.0 + hash01(seedKey + "|tr") * 14).toFixed(1) + "%";
+    const deltaMort = (2.0 + hash01(seedKey + "|mo") * 8).toFixed(1) + "%";
+
+    return {
+      disputes,
+      transfers,
+      mortgages,
+      totalParcels,
+      transactionsToday,
+      avgValidation,
+      nodes,
+      uptime,
+      deltaDisputes,
+      deltaTransfers,
+      deltaMort,
+      seedKey,
+    };
+  }, [filtered, region, range, search, heatMode]);
+
+  const seedMonthly = `${computed.seedKey}|monthly`;
+  const seedTransfersType = `${computed.seedKey}|transferTypes`;
+  const seedFraud = `${computed.seedKey}|fraud`;
+  const seedDonut = `${computed.seedKey}|donut`;
+
+  return (
+    <div id={ROOT_ID} className="yro-page">
+      <div className="yro-shell">
+        <header className="yro-header">
+          <div>
+            <h1 className="yro-title">Registry Overview</h1>
+            <div className="yro-subtitle yro-muted">Real-time land registry system monitoring</div>
+          </div>
+          <div className="yro-status" title="System status">
+            <span className="yro-statusDot" />
+            System Online
+          </div>
+        </header>
+
+        <section className="yro-card yro-filters">
+          <div className="yro-filters__top">
+            <div className="yro-filters__label">
+              <Icon name="filter" /> <span>Filters</span>
+            </div>
+          </div>
+
+          <div className="yro-filters__row">
+            <div className="yro-input" title="Search by ID, name, or region">
+              <Icon name="search" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by ID or name..." />
+            </div>
+
+            <Select value={region} options={REGIONS} onChange={setRegion} />
+            <Select value={range} options={["Last 7 days", "Last 30 days", "Last 90 days"]} onChange={setRange} leftIcon={<Icon name="cal" />} />
+          </div>
+
+          <div className="yro-filters__bottom">
+            <button
+              className="yro-reset"
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setRegion("All Regions");
+                setRange("Last 30 days");
+                setHeatMode("Disputes");
+              }}
+            >
+              ✕ <span>Reset filters</span>
+            </button>
+
+            <div className="yro-results" title="Matching records">
+              Showing <b>{filtered.length}</b> records
+            </div>
+          </div>
+        </section>
+
+        <section className="yro-grid4">
+          <StatCard title="Active Disputes" value={formatDots(computed.disputes)} delta={computed.deltaDisputes} deltaType="down" icon="warn" iconTone="amber" />
+          <StatCard title="Pending Transfers" value={formatDots(computed.transfers)} delta={computed.deltaTransfers} deltaType="up" icon="swap" iconTone="blue" />
+          <StatCard title="Active Mortgages" value={formatDots(computed.mortgages)} delta={computed.deltaMort} deltaType="up" icon="doc" iconTone="purple" />
+          <StatCard title="Total Parcels" value={formatDots(computed.totalParcels)} icon="pin" iconTone="amber" sub={region === "All Regions" ? "Registered in system" : `Registered in ${region}`} />
+        </section>
+
+        <section className="yro-grid4 yro-grid4--mini">
+          <MiniCard value={formatDots(computed.transactionsToday)} label="Transactions Today" icon="pulse" tone="amber" />
+          <MiniCard value={computed.avgValidation} label="Avg Validation" icon="clock" tone="teal" />
+          <MiniCard value={String(computed.nodes)} label="Active Nodes" icon="shield" tone="blue" />
+          <MiniCard value={computed.uptime} label="System Uptime" icon="check" tone="purple" />
+        </section>
+
+        <section className="yro-grid2">
+          <div className="yro-card yro-panel">
+            <div className="yro-panel__head">
+              <h2 className="yro-h2">Regional Heat Map</h2>
+              <Tabs tabs={["Disputes", "Transfers", "Processing"]} active={heatMode} onChange={setHeatMode} />
+            </div>
+            <Heatmap activeRegion={region} mode={heatMode} intensityByRegion={intensityByRegion} />
+          </div>
+
+          <div ref={panelRefs.donut} className="yro-card yro-panel yro-panel--rel">
+            <div className="yro-panel__head yro-panel__head--tight">
+              <h2 className="yro-h2">Disputes by Type</h2>
+            </div>
+
+            <div className="yro-tooltipLayer yro-tooltipLayer--donut">
+              {tip.show && tip.panel === "donut" ? (
+                <div className="yro-tooltip" style={{ left: tip.x + 12, top: tip.y + 12 }}>
+                  {tip.text}
+                </div>
+              ) : null}
+            </div>
+
+            <DonutInteractive seedKey={seedDonut} onHover={showTip("donut")} onLeave={hideTip} />
+          </div>
+        </section>
+
+        <section ref={panelRefs.monthly} className="yro-card yro-panel yro-panel--rel">
+          <div className="yro-panel__head yro-panel__head--tight">
+            <h2 className="yro-h2">Monthly Activity Trends</h2>
+          </div>
+
+          <div className="yro-tooltipLayer">
+            {tip.show && tip.panel === "monthly" ? (
+              <div className="yro-tooltip" style={{ left: tip.x + 12, top: tip.y + 12 }}>
+                {tip.text}
+              </div>
+            ) : null}
+          </div>
+
+          <AreaChart seedKey={seedMonthly} onHover={showTip("monthly")} onLeave={hideTip} />
+        </section>
+
+        <section className="yro-grid2 yro-grid2--bottom">
+          <div ref={panelRefs.hbar} className="yro-card yro-panel yro-panel--rel">
+            <div className="yro-panel__head yro-panel__head--tight">
+              <h2 className="yro-h2">Transfers by Type</h2>
+            </div>
+
+            <div className="yro-tooltipLayer">
+              {tip.show && tip.panel === "hbar" ? (
+                <div className="yro-tooltip" style={{ left: tip.x + 12, top: tip.y + 12 }}>
+                  {tip.text}
+                </div>
+              ) : null}
+            </div>
+
+            <HBarChart seedKey={seedTransfersType} onHover={showTip("hbar")} onLeave={hideTip} />
+          </div>
+
+          <div ref={panelRefs.vbar} className="yro-card yro-panel yro-panel--rel">
+            <div className="yro-panel__head yro-panel__head--tight">
+              <h2 className="yro-h2">Fraud Prevention</h2>
+            </div>
+
+            <div className="yro-tooltipLayer">
+              {tip.show && tip.panel === "vbar" ? (
+                <div className="yro-tooltip" style={{ left: tip.x + 12, top: tip.y + 12 }}>
+                  {tip.text}
+                </div>
+              ) : null}
+            </div>
+
+            <VBarChart seedKey={seedFraud} onHover={showTip("vbar")} onLeave={hideTip} />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }

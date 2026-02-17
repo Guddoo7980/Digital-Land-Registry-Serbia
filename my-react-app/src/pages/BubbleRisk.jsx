@@ -1,3 +1,4 @@
+// BubbleRisk.jsx
 import React, { useMemo, useRef, useState } from "react";
 import "./BubbleRisk.css";
 
@@ -85,6 +86,29 @@ const BrxIcon = {
       />
     </svg>
   ),
+  Search: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm6.2-1.8L21 20.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Filter: (p) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...p}>
+      <path
+        d="M4 6h16M7 12h10M10 18h4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
 };
 
 /* -----------------------------
@@ -145,16 +169,15 @@ function useBrxTooltip() {
 }
 
 /* -----------------------------
-   Line chart (SVG) - FIXED
-   Legend moved up, more bottom pad
+   Line chart (SVG)
 ------------------------------ */
 function BrxLineChart({ labels, series, yMin = 0, yMax = 20, onPointEnter, onPointLeave }) {
   const W = 860;
-  const H = 380; // ✅ a bit taller so legend+months never overlap
+  const H = 380;
   const padL = 58;
   const padR = 24;
   const padT = 24;
-  const padB = 70; // ✅ extra bottom room
+  const padB = 70;
 
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
@@ -167,7 +190,6 @@ function BrxLineChart({ labels, series, yMin = 0, yMax = 20, onPointEnter, onPoi
   const pathFor = (values) =>
     values.map((v, i) => `${i === 0 ? "M" : "L"} ${xFor(i)} ${yFor(v)}`).join(" ");
 
-  // ✅ legend higher than month labels
   const legendY = H - 38;
   const monthY = H - 18;
 
@@ -217,7 +239,7 @@ function BrxLineChart({ labels, series, yMin = 0, yMax = 20, onPointEnter, onPoi
           </g>
         ))}
 
-        {/* ✅ legend (above month labels) */}
+        {/* legend */}
         <g className="brxLegend" transform={`translate(0, ${legendY})`}>
           {series.map((s, i) => (
             <g key={i} transform={`translate(${padL + i * 170}, 0)`}>
@@ -282,7 +304,7 @@ function BrxRiskPill({ tone, text }) {
 
 function BrxMiniBar({ value }) {
   return (
-    <div className="brxMiniBar">
+    <div className="brxMiniBar" aria-hidden="true">
       <div className="brxMiniBarFill" style={{ width: `${value}%` }} />
     </div>
   );
@@ -293,6 +315,10 @@ function BrxMiniBar({ value }) {
 ------------------------------ */
 export default function BubbleRisk() {
   const tip = useBrxTooltip();
+
+  // Top controls (Search + Filter)
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
 
   const kpis = useMemo(
     () => [
@@ -388,6 +414,20 @@ export default function BubbleRisk() {
     []
   );
 
+  const filteredCities = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return cities.filter((r) => {
+      const matchText =
+        !q ||
+        r.city.toLowerCase().includes(q) ||
+        r.status.toLowerCase().includes(q) ||
+        r.div.toLowerCase().includes(q);
+
+      const matchStatus = status === "all" ? true : r.status === status;
+      return matchText && matchStatus;
+    });
+  }, [cities, query, status]);
+
   const onPointEnter = (e, title, value) => tip.show(e, title, value);
   const onPointLeave = () => tip.hide();
 
@@ -397,9 +437,44 @@ export default function BubbleRisk() {
 
       <div className="brxWrap">
         <header className="brxHeader">
-          <div className="brxBadge">
-            <BrxIcon.TrendUp className="brxBadgeIcon" />
-            <span>Market Surveillance</span>
+          <div className="brxHeaderTop">
+            <div className="brxBadge">
+              <BrxIcon.TrendUp className="brxBadgeIcon" />
+              <span>Market Surveillance</span>
+            </div>
+
+            <div className="brxControls" role="search">
+              <div className="brxSearch">
+                <BrxIcon.Search className="brxCtrlIcon" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="brxInput"
+                  placeholder="Search city, status, divergence…"
+                  aria-label="Search"
+                />
+                {query ? (
+                  <button className="brxClearBtn" type="button" onClick={() => setQuery("")} aria-label="Clear search">
+                    ×
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="brxFilter">
+                <BrxIcon.Filter className="brxCtrlIcon" />
+                <select
+                  className="brxSelect"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  aria-label="Filter by status"
+                >
+                  <option value="all">All</option>
+                  <option value="high">High risk</option>
+                  <option value="medium">Medium risk</option>
+                  <option value="low">Low risk</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <h1 className="brxTitle">Bubble Protection Dashboard</h1>
@@ -486,7 +561,15 @@ export default function BubbleRisk() {
 
         <section className="brxCard brxMt">
           <div className="brxCardHead">
-            <h3 className="brxCardTitle">City-Level Bubble Risk Assessment</h3>
+            <div className="brxCardHeadRow">
+              <h3 className="brxCardTitle">City-Level Bubble Risk Assessment</h3>
+
+              <div className="brxTableMeta">
+                <span className="brxCount">
+                  Showing <b>{filteredCities.length}</b> / {cities.length}
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="brxTableWrap">
@@ -502,7 +585,7 @@ export default function BubbleRisk() {
                 </tr>
               </thead>
               <tbody>
-                {cities.map((r, i) => (
+                {filteredCities.map((r, i) => (
                   <tr key={i}>
                     <td className="brxCity">{r.city}</td>
                     <td>
@@ -525,6 +608,14 @@ export default function BubbleRisk() {
                     </td>
                   </tr>
                 ))}
+
+                {filteredCities.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="brxEmpty">
+                      No results found. Try a different search or filter.
+                    </td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
@@ -538,9 +629,7 @@ export default function BubbleRisk() {
                 <BrxIcon.Spark className="brxSvgIcon" />
               </span>
             </div>
-            <p className="brxCardHint">
-              AI-generated policy recommendations based on current indicators
-            </p>
+            <p className="brxCardHint">AI-generated policy recommendations based on current indicators</p>
           </div>
 
           <div className="brxActionsGrid">

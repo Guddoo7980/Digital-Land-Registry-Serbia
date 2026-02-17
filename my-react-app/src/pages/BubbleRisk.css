@@ -1,661 +1,765 @@
-/* FULLY SCOPED: nothing leaks outside this page */
-#brxBubbleRisk {
-  --brx-bg: #f6f7fb;
-  --brx-card: #ffffff;
-  --brx-text: #0b1220;
-  --brx-muted: #6b7280;
-  --brx-border: #e6e8f0;
-  --brx-shadow-soft: 0 6px 18px rgba(16, 24, 40, 0.06);
-  --brx-radius: 12px;
+/* BubbleRisk.css */
 
-  --brx-red: #e11d2a;
-  --brx-red-weak: #fdecee;
+:root {
+  --brx-bg1: #1e88e5;
+  --brx-bg2: #1565c0;
 
-  --brx-amber: #f59e0b;
-  --brx-amber-weak: #fff5e6;
+  /* high contrast text */
+  --brx-text: #eef6ff;
+  --brx-muted: rgba(238, 246, 255, 0.78);
 
-  --brx-green: #0f9d78;
+  /* surfaces */
+  --brx-surface: rgba(255, 255, 255, 0.12);
+  --brx-surface2: rgba(255, 255, 255, 0.09);
+  --brx-border: rgba(255, 255, 255, 0.18);
 
-  --brx-navy: #1f2a44;
+  /* accents */
+  --brx-red: #ff5252;
+  --brx-green: #2ee59d;
+  --brx-amber: #ffcf5a;
 
-  min-height: 100vh;
-  background: var(--brx-bg);
-  color: var(--brx-text);
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
-    "Apple Color Emoji", "Segoe UI Emoji";
+  --brx-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+  --brx-shadow2: 0 10px 28px rgba(0, 0, 0, 0.22);
+
+  --brx-radius: 18px;
 }
 
-#brxBubbleRisk * {
+* {
   box-sizing: border-box;
 }
 
-#brxBubbleRisk .brxTopLine {
-  height: 3px;
-  background: var(--brx-navy);
+html,
+body {
+  height: 100%;
 }
 
-#brxBubbleRisk .brxWrap {
-  max-width: 1180px;
+#brxBubbleRisk.brxPage {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--brx-bg1), var(--brx-bg2));
+  color: var(--brx-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  overflow-x: hidden;
+}
+
+.brxTopLine {
+  height: 4px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
+}
+
+.brxWrap {
+  width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 16px 16px 36px;
+  padding: 22px 0 40px;
 }
 
-#brxBubbleRisk .brxHeader {
-  padding: 10px 2px 8px;
+/* -------------------------
+   Header + Controls
+------------------------- */
+.brxHeader {
+  margin: 12px 0 18px;
 }
 
-#brxBubbleRisk .brxBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid #ffd0d5;
-  background: #fff0f2;
-  color: #b91c1c;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-#brxBubbleRisk .brxBadgeIcon {
-  width: 16px;
-  height: 16px;
-}
-
-#brxBubbleRisk .brxTitle {
-  margin: 10px 0 4px;
-  font-size: 34px;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-}
-
-#brxBubbleRisk .brxSub {
-  margin: 0;
-  color: var(--brx-muted);
-  font-size: 13px;
-}
-
-/* KPI grid */
-#brxBubbleRisk .brxKpiGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-}
-
-#brxBubbleRisk .brxKpi {
-  background: var(--brx-card);
-  border: 1px solid var(--brx-border);
-  border-radius: var(--brx-radius);
-  padding: 14px 14px 12px;
-  box-shadow: var(--brx-shadow-soft);
-}
-
-#brxBubbleRisk .brxKpi_danger {
-  background: linear-gradient(0deg, #fff, var(--brx-red-weak));
-  border-color: #f7c1c1;
-}
-#brxBubbleRisk .brxKpi_warn {
-  background: linear-gradient(0deg, #fff, var(--brx-amber-weak));
-  border-color: #ffe1b2;
-}
-#brxBubbleRisk .brxKpi_neutral {
-  background: #fff;
-}
-
-#brxBubbleRisk .brxKpiTop {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-#brxBubbleRisk .brxKpiIcon {
-  width: 26px;
-  height: 26px;
-  border-radius: 10px;
-  border: 1px solid var(--brx-border);
-  display: grid;
-  place-items: center;
-  background: #fff;
-  color: #64748b;
-}
-#brxBubbleRisk .brxSvgIcon {
-  width: 16px;
-  height: 16px;
-}
-
-#brxBubbleRisk .brxKpiTitle {
-  font-size: 12px;
-  font-weight: 800;
-  color: #334155;
-}
-
-#brxBubbleRisk .brxKpiValue {
-  margin-top: 8px;
-  font-size: 22px;
-  font-weight: 900;
-  color: #0f172a;
-}
-
-#brxBubbleRisk .brxKpiSub {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--brx-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#brxBubbleRisk .brxKpiChip {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--brx-border);
-  background: #fff;
-}
-#brxBubbleRisk .brxKpiChip_neutral {
-  color: var(--brx-red);
-  border-color: #ffd0d5;
-}
-#brxBubbleRisk .brxKpiChip_warn {
-  color: #b45309;
-  border-color: #ffe1b2;
-}
-#brxBubbleRisk .brxKpiChip_danger {
-  color: var(--brx-red);
-  border-color: #ffd0d5;
-}
-
-/* Main grid */
-#brxBubbleRisk .brxMainGrid {
-  display: grid;
-  grid-template-columns: 2.1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-/* Card */
-#brxBubbleRisk .brxCard {
-  background: var(--brx-card);
-  border: 1px solid var(--brx-border);
-  border-radius: var(--brx-radius);
-  box-shadow: var(--brx-shadow-soft);
-}
-
-#brxBubbleRisk .brxCardHead {
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid var(--brx-border);
-}
-
-#brxBubbleRisk .brxCardHeadRow {
+.brxHeaderTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
-#brxBubbleRisk .brxCardTitle {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  color: #0f172a;
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+.brxBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--brx-shadow2);
+  backdrop-filter: blur(10px);
 }
 
-#brxBubbleRisk .brxCardHint {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--brx-muted);
-}
-
-#brxBubbleRisk .brxCardBody {
-  padding: 14px 16px 16px;
-  position: relative;
-}
-
-#brxBubbleRisk .brxChartBody {
-  min-height: 420px;
-}
-
-/* Chart */
-#brxBubbleRisk .brxChartWrap {
-  width: 100%;
-}
-
-#brxBubbleRisk .brxChartSvg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-#brxBubbleRisk .brxGridLine {
-  stroke: #e9edf6;
-  stroke-width: 1;
-}
-
-#brxBubbleRisk .brxAxisTick,
-#brxBubbleRisk .brxAxisTickX {
-  fill: #64748b;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-#brxBubbleRisk .brxPoint {
-  cursor: pointer;
-  transition: transform 120ms ease, opacity 120ms ease;
-}
-#brxBubbleRisk .brxPoint:hover,
-#brxBubbleRisk .brxPoint:focus {
-  transform: scale(1.06);
-  outline: none;
+.brxBadgeIcon {
+  width: 18px;
+  height: 18px;
   opacity: 0.95;
 }
 
-#brxBubbleRisk .brxLegendText {
-  fill: #334155;
-  font-size: 12px;
-  font-weight: 800;
+.brxTitle {
+  margin: 10px 0 4px;
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: 0.2px;
+  line-height: 1.15;
 }
 
-/* Tooltip (no blink) */
-#brxBubbleRisk .brxTip {
-  position: absolute;
-  transform: translate(-50%, calc(-100% - 10px));
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 120ms ease;
-  background: #0b1220;
-  color: #fff;
-  border-radius: 10px;
-  padding: 8px 10px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-  min-width: 160px;
-  z-index: 5;
-  will-change: transform, left, top;
-}
-#brxBubbleRisk .brxTip_show {
-  opacity: 1;
-}
-#brxBubbleRisk .brxTipTitle {
-  font-size: 12px;
-  font-weight: 900;
-  margin-bottom: 2px;
-}
-#brxBubbleRisk .brxTipValue {
-  font-size: 12px;
-  opacity: 0.9;
-  font-weight: 700;
+.brxSub {
+  margin: 0;
+  color: var(--brx-muted);
+  font-size: 14px;
 }
 
-/* AI Panel */
-#brxBubbleRisk .brxAiIcon {
+/* controls */
+.brxControls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.brxSearch,
+.brxFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgba(12, 28, 64, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--brx-shadow2);
+}
+
+.brxCtrlIcon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.95;
+}
+
+.brxInput {
+  width: min(320px, 52vw);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--brx-text);
+  font-size: 14px;
+}
+
+.brxInput::placeholder {
+  color: rgba(238, 246, 255, 0.7);
+}
+
+.brxSelect {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--brx-text);
+  font-size: 14px;
+  padding-right: 6px;
+  cursor: pointer;
+}
+
+.brxSelect option {
+  color: #0c1c40;
+}
+
+.brxClearBtn {
+  border: none;
+  outline: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--brx-text);
   width: 28px;
   height: 28px;
   border-radius: 10px;
+  cursor: pointer;
   display: grid;
   place-items: center;
-  border: 1px solid #dfd2ff;
-  background: #f3efff;
-  color: #7c3aed;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 
-#brxBubbleRisk .brxDivider {
-  height: 1px;
-  background: #eef1f7;
-  margin: 12px 0;
+.brxClearBtn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.24);
 }
 
-#brxBubbleRisk .brxProg {
+/* -------------------------
+   KPI Grid
+------------------------- */
+.brxKpiGrid {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
 }
-#brxBubbleRisk .brxProgTop {
+
+.brxKpi {
+  border-radius: var(--brx-radius);
+  padding: 14px 14px 12px;
+  background: var(--brx-surface);
+  border: 1px solid var(--brx-border);
+  box-shadow: var(--brx-shadow2);
+  backdrop-filter: blur(10px);
+}
+
+.brxKpiTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brx-text);
+}
+
+.brxKpiIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.brxSvgIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.brxKpiTitle {
+  font-size: 13px;
+  color: rgba(238, 246, 255, 0.9);
+}
+
+.brxKpiValue {
+  margin-top: 10px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.brxKpiSub {
+  margin-top: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-#brxBubbleRisk .brxProgLabel {
+  gap: 10px;
+  color: rgba(238, 246, 255, 0.78);
   font-size: 12px;
-  font-weight: 800;
-  color: #334155;
 }
-#brxBubbleRisk .brxProgValue {
-  font-size: 12px;
-  font-weight: 900;
-}
-#brxBubbleRisk .brxProgValue_warn {
-  color: #f59e0b;
-}
-#brxBubbleRisk .brxProgValue_danger {
-  color: var(--brx-red);
-}
-#brxBubbleRisk .brxProgTrack {
-  height: 8px;
+
+.brxKpiChip {
+  padding: 4px 8px;
   border-radius: 999px;
-  background: #eef2f8;
-  border: 1px solid #e6e8f0;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* tones */
+.brxKpi_danger .brxKpiIcon {
+  box-shadow: 0 0 0 3px rgba(255, 82, 82, 0.14);
+}
+.brxKpi_warn .brxKpiIcon {
+  box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.14);
+}
+.brxKpi_neutral .brxKpiIcon {
+  box-shadow: 0 0 0 3px rgba(46, 229, 157, 0.12);
+}
+.brxKpiChip_danger {
+  color: #ffd1d1;
+}
+.brxKpiChip_warn {
+  color: #ffe6b1;
+}
+.brxKpiChip_neutral {
+  color: #c9ffe9;
+}
+
+/* -------------------------
+   Cards / Layout
+------------------------- */
+.brxMainGrid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.brxCard {
+  border-radius: var(--brx-radius);
+  background: var(--brx-surface2);
+  border: 1px solid var(--brx-border);
+  box-shadow: var(--brx-shadow);
+  backdrop-filter: blur(12px);
   overflow: hidden;
 }
-#brxBubbleRisk .brxProgFill {
-  height: 100%;
-  border-radius: 999px;
-  background: #0f172a;
-}
-#brxBubbleRisk .brxAiChips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 6px;
-}
-#brxBubbleRisk .brxAiChip {
-  border-radius: 10px;
-  padding: 12px;
-  border: 1px solid var(--brx-border);
-  background: #fff;
-  text-align: center;
-}
-#brxBubbleRisk .brxAiChip_danger {
-  background: #fff1f2;
-  border-color: #ffd0d5;
-}
-#brxBubbleRisk .brxAiChip_warn {
-  background: #fff7ed;
-  border-color: #ffe1b2;
-}
-#brxBubbleRisk .brxAiChipValue {
-  font-size: 18px;
-  font-weight: 900;
-}
-#brxBubbleRisk .brxAiChip_danger .brxAiChipValue {
-  color: var(--brx-red);
-}
-#brxBubbleRisk .brxAiChip_warn .brxAiChipValue {
-  color: #f59e0b;
-}
-#brxBubbleRisk .brxAiChipLabel {
-  margin-top: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #334155;
+
+.brxCardHead {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Stress section */
-#brxBubbleRisk .brxMt {
-  margin-top: 16px;
+.brxCardHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-#brxBubbleRisk .brxWarnDot {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
+
+.brxCardTitle {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.2px;
+}
+
+.brxCardHint {
+  margin: 6px 0 0;
+  color: var(--brx-muted);
+  font-size: 12.5px;
+}
+
+.brxCardBody {
+  padding: 14px 16px 16px;
+}
+
+.brxChartBody {
+  position: relative;
+}
+
+.brxMt {
+  margin-top: 14px;
+}
+
+/* -------------------------
+   Chart styles
+------------------------- */
+.brxChartWrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.brxChartSvg {
+  min-width: 860px;
+  width: 100%;
+  height: auto;
+}
+
+.brxGridLine {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-dasharray: 4 4;
+}
+
+.brxAxisTick,
+.brxAxisTickX {
+  font-size: 12px;
+  fill: rgba(238, 246, 255, 0.82);
+}
+
+.brxAxisTickX {
+  fill: rgba(238, 246, 255, 0.76);
+}
+
+.brxPoint {
+  cursor: pointer;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+}
+
+.brxLegendText {
+  font-size: 12px;
+  fill: rgba(238, 246, 255, 0.9);
+}
+
+/* tooltip */
+.brxTip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: rgba(10, 22, 50, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-width: 160px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  box-shadow: var(--brx-shadow);
+}
+
+.brxTip_show {
+  opacity: 1;
+}
+
+.brxTipTitle {
+  font-size: 12px;
+  color: rgba(238, 246, 255, 0.8);
+}
+
+.brxTipValue {
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--brx-text);
+}
+
+/* -------------------------
+   AI panel
+------------------------- */
+.brxAiIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  border: 1px solid #ffe1b2;
-  background: #fff7ed;
-  color: #f59e0b;
-  font-weight: 900;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-#brxBubbleRisk .brxStressGrid {
-  padding: 14px 16px 16px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+.brxDivider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 12px 0;
 }
 
-#brxBubbleRisk .brxStress {
-  border-radius: var(--brx-radius);
-  padding: 12px;
-  border: 1px solid var(--brx-border);
-  background: #fff;
-  box-shadow: var(--brx-shadow-soft);
+.brxProgTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
 }
-#brxBubbleRisk .brxStress_danger {
-  background: #fff1f2;
-  border-color: #ffd0d5;
+
+.brxProgLabel {
+  color: rgba(238, 246, 255, 0.88);
 }
-#brxBubbleRisk .brxStress_warn {
-  background: #fff7ed;
-  border-color: #ffe1b2;
-}
-#brxBubbleRisk .brxStressTitle {
-  font-size: 12px;
+
+.brxProgValue {
   font-weight: 800;
-  color: #334155;
 }
-#brxBubbleRisk .brxStressValue {
-  margin-top: 6px;
-  font-size: 20px;
+
+.brxProgTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.brxProgFill {
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.brxProgFill_warn {
+  background: rgba(255, 207, 90, 0.8);
+}
+.brxProgFill_danger {
+  background: rgba(255, 82, 82, 0.82);
+}
+
+.brxProgValue_warn {
+  color: #ffe6b1;
+}
+.brxProgValue_danger {
+  color: #ffd1d1;
+}
+
+.brxAiChips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.brxAiChip {
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(12, 28, 64, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.brxAiChipValue {
+  font-size: 22px;
   font-weight: 900;
-  color: #0f172a;
 }
-#brxBubbleRisk .brxStressSub {
+
+.brxAiChipLabel {
   margin-top: 4px;
   font-size: 12px;
-  color: var(--brx-muted);
+  color: rgba(238, 246, 255, 0.78);
 }
 
-/* Table */
-#brxBubbleRisk .brxTableWrap {
+.brxAiChip_danger .brxAiChipValue {
+  color: #ffd1d1;
+}
+.brxAiChip_warn .brxAiChipValue {
+  color: #ffe6b1;
+}
+
+/* -------------------------
+   Stress cards
+------------------------- */
+.brxStressGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.brxStress {
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(12, 28, 64, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  min-height: 106px;
+}
+
+.brxStressTitle {
+  font-size: 12px;
+  color: rgba(238, 246, 255, 0.86);
+}
+
+.brxStressValue {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.brxStressSub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(238, 246, 255, 0.72);
+}
+
+.brxStress_danger {
+  box-shadow: 0 0 0 3px rgba(255, 82, 82, 0.12) inset;
+}
+.brxStress_warn {
+  box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.12) inset;
+}
+
+.brxWarnDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: #0c1c40;
+  background: rgba(255, 207, 90, 0.9);
+}
+
+/* -------------------------
+   Table
+------------------------- */
+.brxTableWrap {
   overflow-x: auto;
 }
-#brxBubbleRisk .brxTable {
+
+.brxTable {
   width: 100%;
   border-collapse: collapse;
-  min-width: 820px;
+  min-width: 760px;
 }
-#brxBubbleRisk .brxTable thead th {
+
+.brxTable thead th {
   text-align: left;
   font-size: 12px;
-  color: #64748b;
-  font-weight: 900;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--brx-border);
-  background: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-#brxBubbleRisk .brxTable tbody td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #eef1f7;
-  vertical-align: middle;
-  font-size: 12.5px;
-  color: #0f172a;
-}
-#brxBubbleRisk .brxTable tbody tr:hover {
-  background: #fafbff;
+  letter-spacing: 0.3px;
+  padding: 12px 14px;
+  color: rgba(238, 246, 255, 0.9);
+  background: rgba(12, 28, 64, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-#brxBubbleRisk .brxCity {
-  font-weight: 900;
+.brxTable tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: rgba(238, 246, 255, 0.9);
 }
 
-#brxBubbleRisk .brxRiskCell {
+.brxTable tbody tr:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.brxCity {
+  font-weight: 800;
+}
+
+.brxRiskCell {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-#brxBubbleRisk .brxMiniBar {
-  width: 56px;
-  height: 12px;
+
+.brxRiskNum {
+  font-weight: 800;
+}
+
+.brxMiniBar {
+  width: 88px;
+  height: 10px;
   border-radius: 999px;
-  background: #e9edf6;
-  border: 1px solid #e6e8f0;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
 }
-#brxBubbleRisk .brxMiniBarFill {
+
+.brxMiniBarFill {
   height: 100%;
-  background: #0f172a;
   border-radius: 999px;
-}
-#brxBubbleRisk .brxRiskNum {
-  font-size: 12px;
-  font-weight: 900;
-  color: #0f172a;
+  background: rgba(255, 255, 255, 0.55);
 }
 
-#brxBubbleRisk .brxNeg {
-  color: var(--brx-red);
-  font-weight: 800;
+.brxNeg {
+  color: #ffd1d1;
+  font-weight: 700;
 }
-#brxBubbleRisk .brxPos {
-  color: var(--brx-green);
-  font-weight: 800;
+.brxPos {
+  color: #c9ffe9;
+  font-weight: 700;
 }
-#brxBubbleRisk .brxDiv {
-  font-weight: 900;
-}
-
-#brxBubbleRisk .brxPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 900;
-  border: 1px solid var(--brx-border);
-  text-transform: lowercase;
-}
-#brxBubbleRisk .brxPill_high {
-  background: #ef4444;
-  border-color: #ef4444;
-  color: #fff;
-}
-#brxBubbleRisk .brxPill_med {
-  background: #f59e0b;
-  border-color: #f59e0b;
-  color: #fff;
-}
-#brxBubbleRisk .brxPill_low {
-  background: #10b981;
-  border-color: #10b981;
-  color: #fff;
-}
-
-/* Actions */
-#brxBubbleRisk .brxSpark {
-  width: 28px;
-  height: 28px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #ffe1b2;
-  background: #fff7ed;
-  color: #f59e0b;
-}
-
-#brxBubbleRisk .brxActionsGrid {
-  padding: 14px 16px 8px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-#brxBubbleRisk .brxActionCard {
-  display: flex;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--brx-radius);
-  border: 1px solid #ffe1b2;
-  background: #fff7ed;
-}
-#brxBubbleRisk .brxActionDot {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: #ffedd5;
-  border: 1px solid #f59e0b;
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-#brxBubbleRisk .brxActionTitle {
-  font-size: 12.5px;
-  font-weight: 900;
-  color: #0f172a;
-}
-#brxBubbleRisk .brxActionMeta {
-  margin-top: 3px;
-  font-size: 12px;
-  color: #64748b;
+.brxDiv {
+  color: rgba(238, 246, 255, 0.92);
   font-weight: 700;
 }
 
-#brxBubbleRisk .brxBtns {
-  padding: 10px 16px 16px;
+.brxPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-transform: lowercase;
+}
+
+.brxPill_high {
+  background: rgba(255, 82, 82, 0.2);
+  color: #ffd1d1;
+}
+.brxPill_med {
+  background: rgba(255, 207, 90, 0.22);
+  color: #ffe6b1;
+}
+.brxPill_low {
+  background: rgba(46, 229, 157, 0.16);
+  color: #c9ffe9;
+}
+
+.brxTableMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(238, 246, 255, 0.78);
+  font-size: 12px;
+}
+
+.brxCount b {
+  color: rgba(238, 246, 255, 0.95);
+}
+
+.brxEmpty {
+  padding: 18px 14px;
+  color: rgba(238, 246, 255, 0.78);
+}
+
+/* -------------------------
+   Actions + Buttons
+------------------------- */
+.brxActionsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
+  padding: 14px 16px 0;
 }
-#brxBubbleRisk .brxBtn {
-  height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--brx-border);
-  font-weight: 900;
+
+.brxActionCard {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(12, 28, 64, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.brxActionDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-top: 5px;
+  background: rgba(255, 207, 90, 0.95);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+}
+
+.brxActionTitle {
+  font-weight: 800;
+  color: rgba(238, 246, 255, 0.95);
   font-size: 13px;
+}
+
+.brxActionMeta {
+  margin-top: 4px;
+  color: rgba(238, 246, 255, 0.75);
+  font-size: 12px;
+}
+
+.brxBtns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px 16px;
+}
+
+.brxBtn {
+  border: none;
+  outline: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-weight: 800;
   cursor: pointer;
-}
-#brxBubbleRisk .brxBtn_primary {
-  background: #13213c;
-  color: #fff;
-  border-color: #13213c;
-}
-#brxBubbleRisk .brxBtn_secondary {
-  background: #fff;
-  color: #13213c;
-  border-color: #cfd6e6;
-}
-#brxBubbleRisk .brxBtn:active {
-  transform: translateY(1px);
+  transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
 }
 
-#brxBubbleRisk .brxSpacer {
-  height: 16px;
+.brxBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
 }
 
-/* Responsive */
-@media (max-width: 1100px) {
-  #brxBubbleRisk .brxMainGrid {
+.brxBtn_primary {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0c1c40;
+}
+
+.brxBtn_secondary {
+  background: rgba(12, 28, 64, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--brx-text);
+}
+
+.brxSpark .brxSvgIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.brxSpacer {
+  height: 26px;
+}
+
+/* -------------------------
+   Responsive
+------------------------- */
+@media (max-width: 1024px) {
+  .brxMainGrid {
     grid-template-columns: 1fr;
   }
-  #brxBubbleRisk .brxChartBody {
-    min-height: unset;
+  .brxStressGrid {
+    grid-template-columns: repeat(2, 1fr);
   }
-  #brxBubbleRisk .brxStressGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 920px) {
-  #brxBubbleRisk .brxKpiGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #brxBubbleRisk .brxTitle {
-    font-size: 30px;
-  }
-  #brxBubbleRisk .brxActionsGrid {
-    grid-template-columns: 1fr;
-  }
-  #brxBubbleRisk .brxBtns {
+  .brxActionsGrid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 560px) {
-  #brxBubbleRisk .brxKpiGrid {
+@media (max-width: 680px) {
+  .brxKpiGrid {
     grid-template-columns: 1fr;
   }
-  #brxBubbleRisk .brxStressGrid {
+  .brxStressGrid {
     grid-template-columns: 1fr;
   }
-  #brxBubbleRisk .brxAiChips {
-    grid-template-columns: 1fr;
-  }
-  #brxBubbleRisk .brxWrap {
-    padding: 14px 12px 28px;
-  }
-  #brxBubbleRisk .brxTitle {
-    font-size: 26px;
+  .brxInput {
+    width: 58vw;
   }
 }

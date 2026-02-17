@@ -1,3 +1,4 @@
+// Navbar.jsx
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import "./Navbar.css";
@@ -10,7 +11,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label="Primary">
       <div className="navInner">
         <NavLink
           to="/overview"

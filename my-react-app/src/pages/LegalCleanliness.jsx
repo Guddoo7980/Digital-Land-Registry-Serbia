@@ -1,3 +1,4 @@
+// LegalCleanliness.jsx
 import React, { useMemo, useRef, useState } from "react";
 import "./LegalCleanliness.css";
 
@@ -98,6 +99,28 @@ const Icon = {
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
       <path
         d="M12 5v14M5 12h14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  Search: (props) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path
+        d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm6.1-1.4L21 21"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  Filter: (props) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path
+        d="M4 6h16M7 12h10M10 18h4"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -208,7 +231,6 @@ function DonutChart({ data, centerLabel = "Legal Status", onHover }) {
     offset += dash;
   });
 
-  // Put small segments near right like your screenshot by rotating a bit
   const rotate = -90 + 18;
 
   return (
@@ -223,7 +245,6 @@ function DonutChart({ data, centerLabel = "Legal Status", onHover }) {
           aria-label="Legal status overview donut chart"
         >
           <g transform={`rotate(${rotate} ${size / 2} ${size / 2})`}>
-            {/* track */}
             <circle
               cx={size / 2}
               cy={size / 2}
@@ -232,7 +253,6 @@ function DonutChart({ data, centerLabel = "Legal Status", onHover }) {
               strokeWidth={stroke}
               fill="none"
             />
-            {/* segments */}
             {segments.map((s, idx) => (
               <circle
                 key={idx}
@@ -256,7 +276,6 @@ function DonutChart({ data, centerLabel = "Legal Status", onHover }) {
             ))}
           </g>
 
-          {/* center label */}
           <g className="lcDonutCenter">
             <text x="50%" y="47%" textAnchor="middle" className="lcDonutCenterTitle">
               {centerLabel}
@@ -268,7 +287,6 @@ function DonutChart({ data, centerLabel = "Legal Status", onHover }) {
         </svg>
       </div>
 
-      {/* legend */}
       <div className="lcLegend">
         {data.map((d, i) => (
           <div key={i} className="lcLegendItem">
@@ -307,18 +325,11 @@ function HorizontalBarChart({ items, maxX = 600, onHover }) {
         role="img"
         aria-label="Risk flags distribution bar chart"
       >
-        {/* grid + ticks */}
         {ticks.map((t, idx) => {
           const x = leftPad + scale(t);
           return (
             <g key={idx}>
-              <line
-                x1={x}
-                y1={topPad}
-                x2={x}
-                y2={height - 46}
-                className="lcBarGrid"
-              />
+              <line x1={x} y1={topPad} x2={x} y2={height - 46} className="lcBarGrid" />
               <text x={x} y={height - 20} textAnchor="middle" className="lcBarTick">
                 {t}
               </text>
@@ -326,7 +337,6 @@ function HorizontalBarChart({ items, maxX = 600, onHover }) {
           );
         })}
 
-        {/* bars */}
         {items.map((it, i) => {
           const y = topPad + i * rowH + 10;
           const barH = 18;
@@ -334,12 +344,10 @@ function HorizontalBarChart({ items, maxX = 600, onHover }) {
 
           return (
             <g key={i} className="lcBarRow">
-              {/* label */}
               <text x={leftPad - 10} y={y + 13} textAnchor="end" className="lcBarLabel">
                 {it.label}
               </text>
 
-              {/* bar */}
               <rect
                 x={leftPad}
                 y={y}
@@ -367,7 +375,6 @@ function HorizontalBarChart({ items, maxX = 600, onHover }) {
    Main Page
 ------------------------------ */
 export default function LegalCleanliness() {
-  // Donut data (from screenshot)
   const statusBreakdown = useMemo(
     () => [
       { key: "verified", label: "Verified", value: 78.4, color: "var(--lc-green)" },
@@ -378,7 +385,6 @@ export default function LegalCleanliness() {
     []
   );
 
-  // Bar chart data (approx from screenshot)
   const riskFlags = useMemo(
     () => [
       { label: "Title Conflicts", value: 240, color: "var(--lc-redbar)" },
@@ -391,11 +397,9 @@ export default function LegalCleanliness() {
     []
   );
 
-  // Tooltip handling shared by charts
   const donutTip = useHoverTooltip();
   const barTip = useHoverTooltip();
 
-  // KPIs (from screenshot)
   const kpis = useMemo(
     () => [
       {
@@ -431,7 +435,6 @@ export default function LegalCleanliness() {
     []
   );
 
-  // Table rows (as per screenshot style)
   const rows = useMemo(
     () => [
       {
@@ -546,7 +549,6 @@ export default function LegalCleanliness() {
   }
 
   function CellCheck({ state }) {
-    // state: ok | warn | bad
     if (state === "ok") {
       return (
         <span className="lcCellIcon lcCellIcon_ok" title="OK">
@@ -572,6 +574,52 @@ export default function LegalCleanliness() {
     return <span className={`lcPill lcPill_${kind}`}>{text}</span>;
   }
 
+  /* -----------------------------
+     Search + Filters (Table tools)
+  ------------------------------ */
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [mortgageFilter, setMortgageFilter] = useState("all");
+  const [flagsFilter, setFlagsFilter] = useState("all"); // all | any | none
+
+  const filteredRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+
+    return rows.filter((r) => {
+      const matchesQuery =
+        !q ||
+        r.parcel.replace(/\s+/g, " ").toLowerCase().includes(q) ||
+        r.address.line1.toLowerCase().includes(q) ||
+        r.address.line2.toLowerCase().includes(q) ||
+        r.hash.toLowerCase().includes(q) ||
+        r.flags.join(" ").toLowerCase().includes(q);
+
+      const matchesStatus = statusFilter === "all" || r.status.key === statusFilter;
+      const matchesMortgage = mortgageFilter === "all" || r.mortgage.key === mortgageFilter;
+
+      const hasFlags = r.flags.length > 0;
+      const matchesFlags =
+        flagsFilter === "all" ||
+        (flagsFilter === "any" && hasFlags) ||
+        (flagsFilter === "none" && !hasFlags);
+
+      return matchesQuery && matchesStatus && matchesMortgage && matchesFlags;
+    });
+  }, [rows, query, statusFilter, mortgageFilter, flagsFilter]);
+
+  const activeFiltersCount =
+    (query.trim() ? 1 : 0) +
+    (statusFilter !== "all" ? 1 : 0) +
+    (mortgageFilter !== "all" ? 1 : 0) +
+    (flagsFilter !== "all" ? 1 : 0);
+
+  function clearFilters() {
+    setQuery("");
+    setStatusFilter("all");
+    setMortgageFilter("all");
+    setFlagsFilter("all");
+  }
+
   return (
     <div className="lcPage">
       <div className="lcTopBar" />
@@ -579,9 +627,21 @@ export default function LegalCleanliness() {
       <div className="lcWrap">
         {/* Header */}
         <header className="lcHeader">
-          <div className="lcBadge">
-            <Icon.Scale className="lcBadgeIcon" />
-            <span>Legal Verification</span>
+          <div className="lcHeaderRow">
+            <div className="lcBrand">
+              <div className="lcLogoMark" aria-hidden="true">
+                <Icon.Shield className="lcLogoIcon" />
+              </div>
+              <div className="lcBrandText">
+                <div className="lcBrandName">RegistryGuard</div>
+                <div className="lcBrandTag">Compliance &amp; Verification</div>
+              </div>
+            </div>
+
+            <div className="lcBadge">
+              <Icon.Scale className="lcBadgeIcon" />
+              <span>Legal Verification</span>
+            </div>
           </div>
 
           <h1 className="lcTitle">Legal Compliance Dashboard</h1>
@@ -611,7 +671,6 @@ export default function LegalCleanliness() {
 
         {/* Charts row */}
         <section className="lcGrid2">
-          {/* Donut card */}
           <div className="lcCard">
             <div className="lcCardHeader">
               <h3 className="lcCardTitle">Legal Status Overview</h3>
@@ -632,7 +691,6 @@ export default function LegalCleanliness() {
             </div>
           </div>
 
-          {/* Bar card */}
           <div className="lcCard">
             <div className="lcCardHeader">
               <h3 className="lcCardTitle">Risk Flags Distribution</h3>
@@ -653,9 +711,81 @@ export default function LegalCleanliness() {
 
         {/* Table */}
         <section className="lcCard lcTableCard">
-          <div className="lcCardHeader">
-            <h3 className="lcCardTitle">Property Verification Status</h3>
-            <p className="lcCardHint">Detailed lifecycle and compliance status per parcel</p>
+          <div className="lcCardHeader lcCardHeader_tools">
+            <div>
+              <h3 className="lcCardTitle">Property Verification Status</h3>
+              <p className="lcCardHint">Detailed lifecycle and compliance status per parcel</p>
+            </div>
+
+            {/* Search + Filter tools */}
+            <div className="lcTools">
+              <div className="lcSearch">
+                <Icon.Search className="lcToolIcon" />
+                <input
+                  className="lcSearchInput"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search parcel, address, hash, flags..."
+                  aria-label="Search rows"
+                />
+              </div>
+
+              <div className="lcSelect">
+                <Icon.Filter className="lcToolIcon" />
+                <select
+                  className="lcSelectEl"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  aria-label="Filter by status"
+                >
+                  <option value="all">All Status</option>
+                  <option value="verified">Verified</option>
+                  <option value="pending">Pending</option>
+                  <option value="disputed">Disputed</option>
+                  <option value="litigation">Litigation</option>
+                </select>
+              </div>
+
+              <div className="lcSelect">
+                <Icon.Filter className="lcToolIcon" />
+                <select
+                  className="lcSelectEl"
+                  value={mortgageFilter}
+                  onChange={(e) => setMortgageFilter(e.target.value)}
+                  aria-label="Filter by mortgage"
+                >
+                  <option value="all">All Mortgage</option>
+                  <option value="clear">Clear</option>
+                  <option value="active">Active</option>
+                  <option value="defaulted">Defaulted</option>
+                </select>
+              </div>
+
+              <div className="lcSelect">
+                <Icon.Filter className="lcToolIcon" />
+                <select
+                  className="lcSelectEl"
+                  value={flagsFilter}
+                  onChange={(e) => setFlagsFilter(e.target.value)}
+                  aria-label="Filter by risk flags"
+                >
+                  <option value="all">All Flags</option>
+                  <option value="any">Has Flags</option>
+                  <option value="none">No Flags</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="lcBtn"
+                onClick={clearFilters}
+                disabled={activeFiltersCount === 0}
+                title="Clear filters"
+              >
+                Clear
+                {activeFiltersCount ? <span className="lcBtnBadge">{activeFiltersCount}</span> : null}
+              </button>
+            </div>
           </div>
 
           <div className="lcTableWrap">
@@ -673,63 +803,75 @@ export default function LegalCleanliness() {
                   <th>Risk Flags</th>
                 </tr>
               </thead>
+
               <tbody>
-                {rows.map((r, idx) => (
-                  <tr key={idx}>
-                    <td className="lcMono lcParcel">{r.parcel}</td>
-                    <td>
-                      <div className="lcAddr">
-                        <div className="lcAddrLine1">{r.address.line1}</div>
-                        <div className="lcAddrLine2">{r.address.line2}</div>
+                {filteredRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={9}>
+                      <div className="lcEmpty">
+                        <div className="lcEmptyTitle">No results found</div>
+                        <div className="lcEmptySub">
+                          Try changing your search or filters.
+                        </div>
                       </div>
                     </td>
-                    <td>
-                      <StatusPill kind={r.status.key} text={r.status.text} />
-                    </td>
-                    <td className="lcCenter">
-                      <CellCheck state={r.zoning} />
-                    </td>
-                    <td className="lcCenter">
-                      <CellCheck state={r.environmental} />
-                    </td>
-                    <td className="lcCenter">
-                      <CellCheck state={r.occupancy} />
-                    </td>
-                    <td>
-                      <StatusPill kind={`mort_${r.mortgage.key}`} text={r.mortgage.text} />
-                    </td>
-                    <td className="lcMono lcHash">
-                      <span className="lcHashRow">
-                        <Icon.Hash className="lcHashIcon" />
-                        {r.hash}
-                      </span>
-                    </td>
-                    <td>
-                      {r.flags.length === 0 ? (
-                        <span className="lcMuted">None</span>
-                      ) : (
-                        <div className="lcFlags">
-                          {r.flags.map((f, j) => (
-                            <span
-                              key={j}
-                              className={`lcFlag ${
-                                f === "+1" ? "lcFlag_more" : "lcFlag_bad"
-                              }`}
-                            >
-                              {f === "+1" ? (
-                                <>
-                                  <Icon.Plus className="lcPlusIcon" /> 1
-                                </>
-                              ) : (
-                                f
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredRows.map((r, idx) => (
+                    <tr key={idx}>
+                      <td className="lcMono lcParcel">{r.parcel}</td>
+                      <td>
+                        <div className="lcAddr">
+                          <div className="lcAddrLine1">{r.address.line1}</div>
+                          <div className="lcAddrLine2">{r.address.line2}</div>
+                        </div>
+                      </td>
+                      <td>
+                        <StatusPill kind={r.status.key} text={r.status.text} />
+                      </td>
+                      <td className="lcCenter">
+                        <CellCheck state={r.zoning} />
+                      </td>
+                      <td className="lcCenter">
+                        <CellCheck state={r.environmental} />
+                      </td>
+                      <td className="lcCenter">
+                        <CellCheck state={r.occupancy} />
+                      </td>
+                      <td>
+                        <StatusPill kind={`mort_${r.mortgage.key}`} text={r.mortgage.text} />
+                      </td>
+                      <td className="lcMono lcHash">
+                        <span className="lcHashRow">
+                          <Icon.Hash className="lcHashIcon" />
+                          {r.hash}
+                        </span>
+                      </td>
+                      <td>
+                        {r.flags.length === 0 ? (
+                          <span className="lcMuted">None</span>
+                        ) : (
+                          <div className="lcFlags">
+                            {r.flags.map((f, j) => (
+                              <span
+                                key={j}
+                                className={`lcFlag ${f === "+1" ? "lcFlag_more" : "lcFlag_bad"}`}
+                              >
+                                {f === "+1" ? (
+                                  <>
+                                    <Icon.Plus className="lcPlusIcon" /> 1
+                                  </>
+                                ) : (
+                                  f
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -772,6 +914,27 @@ export default function LegalCleanliness() {
         </section>
 
         <div className="lcFooterSpace" />
+
+        <footer className="lcFooter">
+          <div className="lcFooterInner">
+            <div className="lcFooterLeft">
+              <span className="lcFooterDot" />
+              <span className="lcFooterText">
+                © {new Date().getFullYear()} RegistryGuard • Legal Compliance Dashboard
+              </span>
+            </div>
+            <div className="lcFooterRight">
+              <span className="lcFooterPill">
+                <Icon.Shield className="lcFooterIcon" />
+                Secured
+              </span>
+              <span className="lcFooterPill">
+                <Icon.Scale className="lcFooterIcon" />
+                Audited
+              </span>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );

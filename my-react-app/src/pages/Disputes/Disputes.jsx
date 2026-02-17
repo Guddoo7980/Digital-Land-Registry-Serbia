@@ -1,3 +1,4 @@
+// Disputes.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -157,6 +158,16 @@ function Icon({ name }) {
       </svg>
     );
   }
+  if (name === "logo") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M12 2l8.7 5v10L12 22l-8.7-5V7L12 2Zm0 2.3L5.3 8v8L12 19.7 18.7 16V8L12 4.3Zm0 3.2a4.5 4.5 0 1 1 0 9a4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5Z"
+        />
+      </svg>
+    );
+  }
   return null;
 }
 
@@ -187,14 +198,14 @@ function normalizeDisputes(data) {
 
 function SummaryCard({ title, value, sub, icon, badge }) {
   return (
-    <div className="d-card">
-      <div className="d-card__head">
+    <div className="dspx-card">
+      <div className="dspx-card__head">
         <div>
-          <div className="d-card__title">{title}</div>
-          <div className="d-card__value">{value}</div>
-          {sub ? <div className={`d-card__sub ${badge?.tone ? `tone-${badge.tone}` : ""}`}>{sub}</div> : null}
+          <div className="dspx-card__title">{title}</div>
+          <div className="dspx-card__value">{value}</div>
+          {sub ? <div className={`dspx-card__sub ${badge?.tone ? `dspx-tone-${badge.tone}` : ""}`}>{sub}</div> : null}
         </div>
-        <div className={`d-card__icon ${badge?.tone ? `tone-${badge.tone}` : ""}`} title={title} aria-hidden="true">
+        <div className={`dspx-card__icon ${badge?.tone ? `dspx-tone-${badge.tone}` : ""}`} title={title} aria-hidden="true">
           <Icon name={icon} />
         </div>
       </div>
@@ -205,7 +216,7 @@ function SummaryCard({ title, value, sub, icon, badge }) {
 function Pill({ status }) {
   const color = STATUS_COLORS[status] || "#CBD5E1";
   return (
-    <span className="pill" style={{ borderColor: color, color: color, background: `${color}22` }}>
+    <span className="dspx-pill" style={{ borderColor: color, color: color, background: `${color}22` }}>
       {status}
     </span>
   );
@@ -213,11 +224,11 @@ function Pill({ status }) {
 
 function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="tabs" role="tablist" aria-label="Details Tabs">
+    <div className="dspx-tabs" role="tablist" aria-label="Details Tabs">
       {tabs.map((t) => (
         <button
           key={t}
-          className={`tab ${active === t ? "active" : ""}`}
+          className={`dspx-tab ${active === t ? "dspx-isActive" : ""}`}
           onClick={() => onChange(t)}
           role="tab"
           aria-selected={active === t}
@@ -232,9 +243,9 @@ function Tabs({ tabs, active, onChange }) {
 
 function InfoRow({ label, value }) {
   return (
-    <div className="infoRow">
-      <div className="infoRow__label">{label}</div>
-      <div className="infoRow__value">{value}</div>
+    <div className="dspx-infoRow">
+      <div className="dspx-infoRow__label">{label}</div>
+      <div className="dspx-infoRow__value">{value}</div>
     </div>
   );
 }
@@ -362,11 +373,11 @@ export default function Disputes() {
 
     // Print only the detail panel section (clean)
     // We temporarily add a class that print CSS uses to hide the rest.
-    document.body.classList.add("print-detail-only");
+    document.body.classList.add("dspx-print-detail-only");
     // ensure next paint includes class before print
     requestAnimationFrame(() => {
       window.print();
-      document.body.classList.remove("print-detail-only");
+      document.body.classList.remove("dspx-print-detail-only");
     });
   }
 
@@ -392,94 +403,112 @@ export default function Disputes() {
   }, [selected]);
 
   return (
-    <div className="disputes-page">
+    <div id="dspx-page" className="dspx-page">
       {/* Top row: breadcrumb + back */}
-      <div className="topbar">
-        <div className="crumbs">
-          <span className="crumb">Dashboard</span>
-          <span className="crumb-sep">›</span>
-          <span className="crumb active">Disputes</span>
+      <div className="dspx-topbar">
+        <div className="dspx-topbarLeft">
+          <div
+            className="dspx-brand"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate("/dashboard")}
+            onKeyDown={(e) => e.key === "Enter" && navigate("/dashboard")}
+          >
+            <span className="dspx-brandMark" aria-hidden="true">
+              <Icon name="logo" />
+            </span>
+            <div className="dspx-brandText">
+              <div className="dspx-brandName">Land Registry</div>
+              <div className="dspx-brandSub">Disputes Module</div>
+            </div>
+          </div>
+
+          <div className="dspx-crumbs">
+            <span className="dspx-crumb">Dashboard</span>
+            <span className="dspx-crumbSep">›</span>
+            <span className="dspx-crumb dspx-isActive">Disputes</span>
+          </div>
         </div>
 
-        <button className="btn btn-ghost" type="button" onClick={() => navigate("/dashboard")}>
+        <button className="dspx-btn dspx-btn--ghost" type="button" onClick={() => navigate("/dashboard")}>
           <Icon name="arrowLeft" /> Back to Dashboard
         </button>
       </div>
 
       {/* Title */}
-      <div className="pagehead">
+      <div className="dspx-pagehead">
         <div>
-          <h1 className="h1">Disputes Dashboard</h1>
-          <div className="muted">Monitor and manage land ownership disputes</div>
+          <h1 className="dspx-h1">Disputes Dashboard</h1>
+          <div className="dspx-muted">Monitor and manage land ownership disputes</div>
         </div>
       </div>
 
       {/* If a dispute is selected, show the “details screen” like your 4th image */}
       {selected ? (
-        <div className="detailWrap" ref={printRef}>
-          <div className="detailTop">
-            <div className="detailTitleRow">
-              <button className="btn btn-ghost" type="button" onClick={closeDetails}>
+        <div className="dspx-detailWrap" ref={printRef}>
+          <div className="dspx-detailTop">
+            <div className="dspx-detailTitleRow">
+              <button className="dspx-btn dspx-btn--ghost" type="button" onClick={closeDetails}>
                 <Icon name="arrowLeft" /> Back
               </button>
 
-              <div className="detailTitle">
-                <div className="detailId">{selected["Dispute ID"]}</div>
-                <span className={`badge badge-green`}>Completed</span>
-                <div className="detailSub">Sale Transfer</div>
+              <div className="dspx-detailTitle">
+                <div className="dspx-detailId">{selected["Dispute ID"]}</div>
+                <span className="dspx-badge dspx-badge--green">Completed</span>
+                <div className="dspx-detailSub">Sale Transfer</div>
               </div>
 
-              <div className="detailActions">
-                <button className="btn btn-secondary" type="button" onClick={handlePrintSelected}>
+              <div className="dspx-detailActions">
+                <button className="dspx-btn dspx-btn--secondary" type="button" onClick={handlePrintSelected}>
                   <Icon name="printer" /> Print
                 </button>
-                <button className="btn btn-primary" type="button" onClick={handleExportSelected}>
+                <button className="dspx-btn dspx-btn--primary" type="button" onClick={handleExportSelected}>
                   <Icon name="download" /> Export
                 </button>
-                <button className="btn btn-icon" type="button" onClick={closeDetails} aria-label="Close details">
+                <button className="dspx-btn dspx-btn--icon" type="button" onClick={closeDetails} aria-label="Close details">
                   <Icon name="close" />
                 </button>
               </div>
             </div>
 
-            <div className="kpiRow">
-              <div className="kpiBox">
-                <div className="kpiIcon tone-gold">
+            <div className="dspx-kpiRow">
+              <div className="dspx-kpiBox">
+                <div className="dspx-kpiIcon dspx-tone-gold">
                   <Icon name="euro" />
                 </div>
                 <div>
-                  <div className="kpiValue">{detailHeader?.val}</div>
-                  <div className="kpiLabel">Transaction Value</div>
+                  <div className="dspx-kpiValue">{detailHeader?.val}</div>
+                  <div className="dspx-kpiLabel">Transaction Value</div>
                 </div>
               </div>
 
-              <div className="kpiBox">
-                <div className="kpiIcon tone-blue">
+              <div className="dspx-kpiBox">
+                <div className="dspx-kpiIcon dspx-tone-blue">
                   <Icon name="clock" />
                 </div>
                 <div>
-                  <div className="kpiValue">{detailHeader?.processingTime}</div>
-                  <div className="kpiLabel">Processing Time</div>
+                  <div className="dspx-kpiValue">{detailHeader?.processingTime}</div>
+                  <div className="dspx-kpiLabel">Processing Time</div>
                 </div>
               </div>
 
-              <div className="kpiBox">
-                <div className="kpiIcon tone-green">
+              <div className="dspx-kpiBox">
+                <div className="dspx-kpiIcon dspx-tone-green">
                   <Icon name="scale" />
                 </div>
                 <div>
-                  <div className="kpiValue">Sale</div>
-                  <div className="kpiLabel">Transfer Type</div>
+                  <div className="dspx-kpiValue">Sale</div>
+                  <div className="dspx-kpiLabel">Transfer Type</div>
                 </div>
               </div>
 
-              <div className="kpiBox">
-                <div className="kpiIcon tone-purple">
+              <div className="dspx-kpiBox">
+                <div className="dspx-kpiIcon dspx-tone-purple">
                   <Icon name="alert" />
                 </div>
                 <div>
-                  <div className="kpiValue">{detailHeader?.regionName}</div>
-                  <div className="kpiLabel">Region</div>
+                  <div className="dspx-kpiValue">{detailHeader?.regionName}</div>
+                  <div className="dspx-kpiLabel">Region</div>
                 </div>
               </div>
             </div>
@@ -487,13 +516,13 @@ export default function Disputes() {
             <Tabs tabs={["Details", "Parties", "Timeline", "Validation"]} active={activeTab} onChange={setActiveTab} />
           </div>
 
-          <div className="detailGrid">
-            <div className="panel">
-              <div className="panelHead">
-                <div className="panelTitle">Transfer Information</div>
+          <div className="dspx-detailGrid">
+            <div className="dspx-panel">
+              <div className="dspx-panelHead">
+                <div className="dspx-panelTitle">Transfer Information</div>
               </div>
 
-              <div className="panelBody">
+              <div className="dspx-panelBody">
                 <InfoRow label="Transfer ID" value={selected["Dispute ID"].replace("DSP", "TRF")} />
                 <InfoRow label="Parcel ID" value={selected["Parcel ID"]} />
                 <InfoRow label="Type" value="Sale" />
@@ -502,17 +531,17 @@ export default function Disputes() {
               </div>
             </div>
 
-            <div className="panel">
-              <div className="panelHead">
-                <div className="panelTitle">Property Details</div>
+            <div className="dspx-panel">
+              <div className="dspx-panelHead">
+                <div className="dspx-panelTitle">Property Details</div>
               </div>
 
-              <div className="panelBody">
+              <div className="dspx-panelBody">
                 <InfoRow label="Region" value={selected.Region} />
                 <InfoRow label="Parcel ID" value={selected["Parcel ID"]} />
-                <div className="hashBox">
-                  <div className="hashLabel">Transaction Hash</div>
-                  <div className="hashValue">
+                <div className="dspx-hashBox">
+                  <div className="dspx-hashLabel">Transaction Hash</div>
+                  <div className="dspx-hashValue">
                     {`0x${selected["Parcel ID"].toLowerCase().replace(/[^a-z0-9]/g, "")}cd34e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6`}
                   </div>
                 </div>
@@ -521,13 +550,13 @@ export default function Disputes() {
           </div>
 
           {/* Tab content (simple placeholders, but structured) */}
-          <div className="panel mt16">
-            <div className="panelHead">
-              <div className="panelTitle">{activeTab}</div>
+          <div className="dspx-panel dspx-mt16">
+            <div className="dspx-panelHead">
+              <div className="dspx-panelTitle">{activeTab}</div>
             </div>
-            <div className="panelBody">
+            <div className="dspx-panelBody">
               {activeTab === "Details" && (
-                <div className="grid2">
+                <div className="dspx-grid2">
                   <InfoRow label="Dispute ID" value={selected["Dispute ID"]} />
                   <InfoRow label="Status" value={selected.Status} />
                   <InfoRow label="Estimated Value" value={formatEuro(selected["Est. Value"])} />
@@ -538,9 +567,9 @@ export default function Disputes() {
               )}
 
               {activeTab === "Parties" && (
-                <div className="stack">
-                  <div className="noteBox">Mock parties data. Replace with real parties (Owner, Claimant, Representative, etc.).</div>
-                  <div className="grid2">
+                <div className="dspx-stack">
+                  <div className="dspx-noteBox">Mock parties data. Replace with real parties (Owner, Claimant, Representative, etc.).</div>
+                  <div className="dspx-grid2">
                     <InfoRow label="Party A" value="Primary Owner" />
                     <InfoRow label="Party B" value="Opposing Claimant" />
                     <InfoRow label="Assigned Officer" value="—" />
@@ -550,37 +579,37 @@ export default function Disputes() {
               )}
 
               {activeTab === "Timeline" && (
-                <div className="timeline">
-                  <div className="tItem">
-                    <div className="tDot" />
+                <div className="dspx-timeline">
+                  <div className="dspx-tItem">
+                    <div className="dspx-tDot" />
                     <div>
-                      <div className="tTitle">Filed</div>
-                      <div className="tMeta">{selected["Filed Date"]}</div>
+                      <div className="dspx-tTitle">Filed</div>
+                      <div className="dspx-tMeta">{selected["Filed Date"]}</div>
                     </div>
                   </div>
-                  <div className="tItem">
-                    <div className="tDot" />
+                  <div className="dspx-tItem">
+                    <div className="dspx-tDot" />
                     <div>
-                      <div className="tTitle">Assigned for review</div>
-                      <div className="tMeta">+2 days</div>
+                      <div className="dspx-tTitle">Assigned for review</div>
+                      <div className="dspx-tMeta">+2 days</div>
                     </div>
                   </div>
-                  <div className="tItem">
-                    <div className="tDot" />
+                  <div className="dspx-tItem">
+                    <div className="dspx-tDot" />
                     <div>
-                      <div className="tTitle">Current status</div>
-                      <div className="tMeta">{selected.Status}</div>
+                      <div className="dspx-tTitle">Current status</div>
+                      <div className="dspx-tMeta">{selected.Status}</div>
                     </div>
                   </div>
                 </div>
               )}
 
               {activeTab === "Validation" && (
-                <div className="stack">
-                  <div className="noteBox">
+                <div className="dspx-stack">
+                  <div className="dspx-noteBox">
                     Mock validation checks. Replace with real validations (documents verified, boundary check, ownership chain, court filings).
                   </div>
-                  <ul className="checkList">
+                  <ul className="dspx-checkList">
                     <li>Parcel identifier verified</li>
                     <li>Ownership record checked</li>
                     <li>Encumbrance scan completed</li>
@@ -590,11 +619,21 @@ export default function Disputes() {
               )}
             </div>
           </div>
+
+          <div className="dspx-footer">
+            <div className="dspx-footerInner">
+              <div className="dspx-footerLeft">
+                <span className="dspx-footerDot" />
+                <span>Secure Registry • Disputes</span>
+              </div>
+              <div className="dspx-footerRight">© {new Date().getFullYear()} Land Registry</div>
+            </div>
+          </div>
         </div>
       ) : (
         <>
           {/* Summary cards row */}
-          <div className="grid4">
+          <div className="dspx-grid4">
             <SummaryCard title="Open Disputes" value={kpis.open} sub="↘ 12% vs last month" icon="alert" badge={{ tone: "gold" }} />
             <SummaryCard title="In Court" value={kpis.inCourt} sub="Active litigation" icon="scale" badge={{ tone: "red" }} />
             <SummaryCard title="Avg. Days Open" value={`${kpis.avg} days`} sub="↘ 15% improvement" icon="clock" badge={{ tone: "blue" }} />
@@ -602,41 +641,31 @@ export default function Disputes() {
           </div>
 
           {/* Charts row */}
-          <div className="grid2 mt16">
-            <div className="panel">
-              <div className="panelHead">
-                <div className="panelTitle">Disputes by Status</div>
+          <div className="dspx-grid2 dspx-mt16">
+            <div className="dspx-panel">
+              <div className="dspx-panelHead">
+                <div className="dspx-panelTitle">Disputes by Status</div>
               </div>
-              <div className="panelBody">
-                <div className="chartWrap">
+              <div className="dspx-panelBody">
+                <div className="dspx-chartWrap">
                   <ResponsiveContainer width="100%" height={260}>
                     <PieChart>
-                      <Pie
-                        data={disputesByStatus}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={70}
-                        outerRadius={100}
-                        paddingAngle={2}
-                      >
+                      <Pie data={disputesByStatus} dataKey="value" nameKey="name" innerRadius={70} outerRadius={100} paddingAngle={2}>
                         {disputesByStatus.map((entry) => (
                           <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || "#94A3B8"} />
                         ))}
                       </Pie>
 
                       {/* Hover tooltip shows related data */}
-                      <ReTooltip
-                        formatter={(value, name) => [`${value}`, name]}
-                        contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }}
-                      />
+                      <ReTooltip formatter={(value, name) => [`${value}`, name]} contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }} />
                     </PieChart>
                   </ResponsiveContainer>
 
-                  <div className="legend">
+                  <div className="dspx-legend">
                     {disputesByStatus.map((s) => (
-                      <div className="legendItem" key={s.name}>
-                        <span className="legendDot" style={{ background: STATUS_COLORS[s.name] || "#94A3B8" }} />
-                        <span className="legendText">
+                      <div className="dspx-legendItem" key={s.name}>
+                        <span className="dspx-legendDot" style={{ background: STATUS_COLORS[s.name] || "#94A3B8" }} />
+                        <span className="dspx-legendText">
                           {s.name}: <b>{s.value}</b>
                         </span>
                       </div>
@@ -646,12 +675,12 @@ export default function Disputes() {
               </div>
             </div>
 
-            <div className="panel">
-              <div className="panelHead">
-                <div className="panelTitle">Top Regions by Disputes</div>
+            <div className="dspx-panel">
+              <div className="dspx-panelHead">
+                <div className="dspx-panelTitle">Top Regions by Disputes</div>
               </div>
-              <div className="panelBody">
-                <div className="chartWrap">
+              <div className="dspx-panelBody">
+                <div className="dspx-chartWrap">
                   <ResponsiveContainer width="100%" height={260}>
                     <BarChart data={topRegions} margin={{ left: 8, right: 12, top: 8, bottom: 8 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -664,7 +693,7 @@ export default function Disputes() {
                         }}
                         contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }}
                       />
-                      <Bar dataKey="score" radius={[10, 10, 10, 10]} />
+                      <Bar dataKey="score" radius={[10, 10, 10, 10]} fill="var(--dspx-brand-500)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -673,26 +702,26 @@ export default function Disputes() {
           </div>
 
           {/* Filters + table */}
-          <div className="panel mt16">
-            <div className="panelHead">
-              <div className="panelTitle">Filters</div>
-              <div className="panelActions">
-                <button className="btn btn-secondary" type="button" onClick={resetFilters}>
+          <div className="dspx-panel dspx-mt16">
+            <div className="dspx-panelHead">
+              <div className="dspx-panelTitle">Filters</div>
+              <div className="dspx-panelActions">
+                <button className="dspx-btn dspx-btn--secondary" type="button" onClick={resetFilters}>
                   Reset filters
                 </button>
-                <button className="btn btn-primary" type="button" onClick={handleExportCurrent}>
+                <button className="dspx-btn dspx-btn--primary" type="button" onClick={handleExportCurrent}>
                   <Icon name="download" /> Export
                 </button>
               </div>
             </div>
 
-            <div className="filters">
-              <div className="field field-search">
-                <span className="fieldIcon">
+            <div className="dspx-filters">
+              <div className="dspx-field dspx-field--search">
+                <span className="dspx-fieldIcon">
                   <Icon name="search" />
                 </span>
                 <input
-                  className="input"
+                  className="dspx-input"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by ID or name..."
@@ -700,8 +729,8 @@ export default function Disputes() {
                 />
               </div>
 
-              <div className="field">
-                <select className="select" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Region filter">
+              <div className="dspx-field">
+                <select className="dspx-select" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Region filter">
                   {REGIONS.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -710,8 +739,8 @@ export default function Disputes() {
                 </select>
               </div>
 
-              <div className="field">
-                <select className="select" value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range filter">
+              <div className="dspx-field">
+                <select className="dspx-select" value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range filter">
                   {RANGES.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -720,8 +749,8 @@ export default function Disputes() {
                 </select>
               </div>
 
-              <div className="field">
-                <select className="select" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
+              <div className="dspx-field">
+                <select className="dspx-select" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {s}
@@ -731,13 +760,13 @@ export default function Disputes() {
               </div>
             </div>
 
-            <div className="panelBody">
-              <div className="tableHead">
-                <div className="panelTitleSmall">Dispute Records</div>
+            <div className="dspx-panelBody">
+              <div className="dspx-tableHead">
+                <div className="dspx-panelTitleSmall">Dispute Records</div>
               </div>
 
-              <div className="tableWrap">
-                <table className="table" role="table" aria-label="Dispute Records">
+              <div className="dspx-tableWrap">
+                <table className="dspx-table" role="table" aria-label="Dispute Records">
                   <thead>
                     <tr>
                       <th>Dispute ID</th>
@@ -748,14 +777,14 @@ export default function Disputes() {
                       <th>Filed Date</th>
                       <th>Est. Value</th>
                       <th>Days Open</th>
-                      <th className="th-right">Action</th>
+                      <th className="dspx-thRight">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pageRows.map((r) => (
                       <tr key={r["Dispute ID"]}>
-                        <td className="mono">{r["Dispute ID"]}</td>
-                        <td className="mono">{r["Parcel ID"]}</td>
+                        <td className="dspx-mono">{r["Dispute ID"]}</td>
+                        <td className="dspx-mono">{r["Parcel ID"]}</td>
                         <td>{r.Region}</td>
                         <td>{r.Type}</td>
                         <td>
@@ -764,8 +793,8 @@ export default function Disputes() {
                         <td>{r["Filed Date"]}</td>
                         <td>{formatEuro(r["Est. Value"])}</td>
                         <td>{r["Days Open"]}</td>
-                        <td className="td-right">
-                          <button className="btn btn-link" type="button" onClick={() => openDetails(r)}>
+                        <td className="dspx-tdRight">
+                          <button className="dspx-btn dspx-btn--link" type="button" onClick={() => openDetails(r)}>
                             <Icon name="eye" /> View
                           </button>
                         </td>
@@ -774,7 +803,7 @@ export default function Disputes() {
 
                     {pageRows.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="empty">
+                        <td colSpan={9} className="dspx-empty">
                           No results found.
                         </td>
                       </tr>
@@ -783,20 +812,20 @@ export default function Disputes() {
                 </table>
               </div>
 
-              <div className="pager">
-                <div className="pagerLeft">
+              <div className="dspx-pager">
+                <div className="dspx-pagerLeft">
                   Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, filtered.length)} of {filtered.length} entries
                 </div>
 
-                <div className="pagerRight">
-                  <button className="btn btn-secondary" type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
+                <div className="dspx-pagerRight">
+                  <button className="dspx-btn dspx-btn--secondary" type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
                     ‹
                   </button>
-                  <div className="pagerText">
+                  <div className="dspx-pagerText">
                     Page <b>{page}</b> of <b>{totalPages}</b>
                   </div>
                   <button
-                    className="btn btn-secondary"
+                    className="dspx-btn dspx-btn--secondary"
                     type="button"
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={page === totalPages}
@@ -805,6 +834,16 @@ export default function Disputes() {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="dspx-footer">
+            <div className="dspx-footerInner">
+              <div className="dspx-footerLeft">
+                <span className="dspx-footerDot" />
+                <span>Secure Registry • Disputes</span>
+              </div>
+              <div className="dspx-footerRight">© {new Date().getFullYear()} Land Registry</div>
             </div>
           </div>
         </>

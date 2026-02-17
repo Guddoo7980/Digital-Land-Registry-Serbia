@@ -348,8 +348,8 @@ function RegionsTooltip({ active, payload, label, metric }) {
   let line = "";
 
   if (metric === "disputeRate") line = `Dispute Rate: ${row.disputeRate}%`;
-  if (metric === "transferVolume") line = `Transfers: ${regionsFormat(row.pendingTransfers)}`;
-  if (metric === "processingTime") line = `Avg Time: ${row.avgProcessingDays} days`;
+  if (metric === "transferVolume") line = `Transfers: ${regionsFormat(row.transferVolume ?? row.pendingTransfers ?? 0)}`;
+  if (metric === "processingTime") line = `Avg Time: ${row.processingTime ?? row.avgProcessingDays} days`;
 
   return (
     <div className="regions-tooltip" role="tooltip">
@@ -377,16 +377,13 @@ function RegionsTrendTooltip({ active, payload, label, unitLabel }) {
 export default function Regions() {
   const navigate = useNavigate();
 
-  // Overview-like filters
   const [range, setRange] = useState("Last 6 months");
   const [filterRegion, setFilterRegion] = useState("All Regions");
-  const [metricView, setMetricView] = useState("disputeRate"); // disputeRate | transferVolume | processingTime
+  const [metricView, setMetricView] = useState("disputeRate");
   const [search, setSearch] = useState("");
 
-  // Selected region (heat map click + view)
   const [selectedRegion, setSelectedRegion] = useState("Vojvodina");
 
-  // Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalRegion, setModalRegion] = useState(null);
 
@@ -428,7 +425,6 @@ export default function Regions() {
     });
   }, [filterRegion, search, range]);
 
-  // Ensure selectedRegion stays valid after filters
   useEffect(() => {
     if (filterRegion !== "All Regions") {
       setSelectedRegion(filterRegion);
@@ -453,7 +449,6 @@ export default function Regions() {
   }, [filteredRows]);
 
   const chartData = useMemo(() => {
-    // chart by region to match dashboard expectation
     return filteredRows.map((r) => ({
       name: r.region,
       disputeRate: r.disputeRate,
@@ -463,13 +458,11 @@ export default function Regions() {
   }, [filteredRows]);
 
   const getRegionLevel = (r) => {
-    // for heat map color by selected metric
     let v = 0;
     if (metricView === "disputeRate") v = r.disputeRate;
     if (metricView === "transferVolume") v = r.pendingTransfers;
     if (metricView === "processingTime") v = r.avgProcessingDays;
 
-    // map to low/med/high (simple thresholds)
     if (metricView === "transferVolume") {
       if (v < 500) return "low";
       if (v < 1200) return "med";
@@ -482,7 +475,6 @@ export default function Regions() {
       return "high";
     }
 
-    // disputeRate
     if (v < 10) return "low";
     if (v < 13) return "med";
     return "high";
@@ -533,7 +525,6 @@ export default function Regions() {
         <p className="regions-subtitle">Geographic overview of land registry activity</p>
       </div>
 
-      {/* Filters row (same style like overview) */}
       <div className="regions-filters" aria-label="Regions Filters">
         <div className="regions-filterItem">
           <label className="regions-filterLabel" htmlFor="regions-range">
@@ -594,7 +585,6 @@ export default function Regions() {
         </div>
       </div>
 
-      {/* KPI cards */}
       <div className="regions-kpis" ref={printRef}>
         <div className="regions-kpiCard">
           <div className="regions-kpiTop">
@@ -641,7 +631,6 @@ export default function Regions() {
         </div>
       </div>
 
-      {/* Heat map section */}
       <div className="regions-panel">
         <div className="regions-panelHeader">
           <div>
@@ -707,7 +696,11 @@ export default function Regions() {
 
             <div className="regions-legend" id="regions-legend">
               <div className="regions-legendTitle">
-                {metricView === "disputeRate" ? "Dispute Rate" : metricView === "transferVolume" ? "Transfer Volume" : "Processing Time"}
+                {metricView === "disputeRate"
+                  ? "Dispute Rate"
+                  : metricView === "transferVolume"
+                  ? "Transfer Volume"
+                  : "Processing Time"}
               </div>
               <div className="regions-legendRow">
                 <span className="regions-legendSwatch regions-legendSwatch--low" />
@@ -725,7 +718,6 @@ export default function Regions() {
           </div>
         </div>
 
-        {/* Selected region mini-insights + trend chart */}
         <div className="regions-selectedBar">
           <div className="regions-selectedLeft">
             <div className="regions-selectedTitle">{selectedRow.region}</div>
@@ -746,9 +738,7 @@ export default function Regions() {
           </div>
 
           <div className="regions-selectedRight">
-            <div className="regions-miniTitle">
-              {metricView === "transferVolume" ? "Transfers (6m)" : "Disputes (6m)"}
-            </div>
+            <div className="regions-miniTitle">{metricView === "transferVolume" ? "Transfers (6m)" : "Disputes (6m)"}</div>
 
             <div className="regions-miniChart">
               <ResponsiveContainer width="100%" height={180}>
@@ -768,7 +758,6 @@ export default function Regions() {
         </div>
       </div>
 
-      {/* Regional comparison chart */}
       <div className="regions-panel">
         <div className="regions-panelHeader">
           <div>
@@ -793,7 +782,6 @@ export default function Regions() {
         </div>
       </div>
 
-      {/* All Regions table */}
       <div className="regions-panel">
         <div className="regions-panelHeader regions-panelHeader--table">
           <div>
@@ -851,7 +839,6 @@ export default function Regions() {
         </div>
       </div>
 
-      {/* Modal View (details like disputes) */}
       {isModalOpen && modalRegion && (
         <div className="regions-modalOverlay" role="dialog" aria-modal="true" aria-label="Region Details">
           <div className="regions-modal">

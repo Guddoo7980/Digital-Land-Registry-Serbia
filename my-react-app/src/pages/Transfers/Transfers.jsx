@@ -404,72 +404,72 @@ export default function Transfers() {
   }, []);
 
   return (
-    <div className={`tr-root ${printMode ? "tr-printMode" : ""}`}>
+    <div id="trfx-page" className={`trfx-root ${printMode ? "trfx-printMode" : ""}`}>
       {/* Top breadcrumb + back */}
-      <div className="tr-topbar">
-        <div className="tr-breadcrumb">
-          <span className="muted">Dashboard</span>
-          <span className="muted">›</span>
-          <span className="active">Transfers</span>
+      <div className="trfx-topbar">
+        <div className="trfx-breadcrumb">
+          <span className="trfx-muted">Dashboard</span>
+          <span className="trfx-muted">›</span>
+          <span className="trfx-active">Transfers</span>
         </div>
 
-        <button className="tr-backBtn" onClick={() => navigate("/dashboard")} title="Back to dashboard">
+        <button className="trfx-backBtn" onClick={() => navigate("/dashboard")} title="Back to dashboard">
           <ArrowLeft size={16} />
           Back
         </button>
       </div>
 
-      <div className="tr-header">
+      <div className="trfx-header">
         <div>
-          <h1>Transfers Dashboard</h1>
-          <p className="muted">Monitor property transfers and mutations</p>
+          <h1 className="trfx-h1">Transfers Dashboard</h1>
+          <p className="trfx-muted">Monitor property transfers and mutations</p>
         </div>
 
-        <div className="tr-headerActions">
-          <button className="tr-btn tr-btnGhost" onClick={onPrint} title="Print">
+        <div className="trfx-headerActions">
+          <button className="trfx-btn trfx-btnGhost" onClick={onPrint} title="Print">
             <Printer size={16} /> Print
           </button>
-          <button className="tr-btn tr-btnPrimary" onClick={onExport} title="Export CSV">
+          <button className="trfx-btn trfx-btnPrimary" onClick={onExport} title="Export CSV">
             <Download size={16} /> Export
           </button>
         </div>
       </div>
 
       {/* KPI cards */}
-      <div className="tr-kpis">
+      <div className="trfx-kpis">
         <KpiCard
           title="Pending Transfers"
           value={String(kpis.pending)}
           hint="↗ 8% vs last week"
-          icon={<span className="tr-kpiIcon tr-kpiIconBlue">⇄</span>}
+          icon={<span className="trfx-kpiIcon trfx-kpiIconBlue">⇄</span>}
         />
         <KpiCard
           title="Completed Today"
           value={String(kpis.completedToday)}
           hint="↗ 15% vs yesterday"
-          icon={<span className="tr-kpiIcon tr-kpiIconGreen">✓</span>}
+          icon={<span className="trfx-kpiIcon trfx-kpiIconGreen">✓</span>}
         />
         <KpiCard
           title="Avg. Processing"
           value={`${kpis.avgProcessing || 0} days`}
           hint="↘ 20% improvement"
-          icon={<span className="tr-kpiIcon tr-kpiIconPurple">⏱</span>}
+          icon={<span className="trfx-kpiIcon trfx-kpiIconPurple">⏱</span>}
         />
         <KpiCard
           title="Total Value"
           value={formatEUR(kpis.totalValue)}
           hint="This period"
-          icon={<span className="tr-kpiIcon tr-kpiIconAmber">€</span>}
+          icon={<span className="trfx-kpiIcon trfx-kpiIconAmber">€</span>}
         />
       </div>
 
       {/* Charts */}
-      <div className="tr-charts">
-        <div className="tr-card">
-          <div className="tr-cardHeader">
-            <h3>Transfers by Status</h3>
+      <div className="trfx-charts">
+        <div className="trfx-card">
+          <div className="trfx-cardHeader">
+            <h3 className="trfx-h3">Transfers by Status</h3>
           </div>
-          <div className="tr-cardBody tr-chartBody">
+          <div className="trfx-cardBody trfx-chartBody">
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={byStatus} dataKey="value" nameKey="name" innerRadius={70} outerRadius={95} paddingAngle={2}>
@@ -477,21 +477,18 @@ export default function Transfers() {
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
-                <ReTooltip
-                  formatter={(v, n) => [`${v}`, n]}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }}
-                />
+                <ReTooltip formatter={(v, n) => [`${v}`, n]} contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }} />
                 <Legend verticalAlign="middle" align="right" layout="vertical" />
               </PieChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="tr-card">
-          <div className="tr-cardHeader">
-            <h3>Transfers by Type</h3>
+        <div className="trfx-card">
+          <div className="trfx-cardHeader">
+            <h3 className="trfx-h3">Transfers by Type</h3>
           </div>
-          <div className="tr-cardBody tr-chartBody">
+          <div className="trfx-cardBody trfx-chartBody">
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={byType} dataKey="value" nameKey="name" innerRadius={70} outerRadius={95} paddingAngle={2}>
@@ -499,10 +496,7 @@ export default function Transfers() {
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
-                <ReTooltip
-                  formatter={(v, n) => [`${v}`, n]}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }}
-                />
+                <ReTooltip formatter={(v, n) => [`${v}`, n]} contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }} />
                 <Legend verticalAlign="middle" align="right" layout="vertical" />
               </PieChart>
             </ResponsiveContainer>
@@ -511,12 +505,12 @@ export default function Transfers() {
       </div>
 
       {/* Bar chart (hover required) */}
-      <div className="tr-card tr-wideCard">
-        <div className="tr-cardHeader">
-          <h3>Transfers in the last 7 days</h3>
-          <span className="muted small">Hover bars to see count + value</span>
+      <div className="trfx-card trfx-wideCard">
+        <div className="trfx-cardHeader trfx-cardHeaderRow">
+          <h3 className="trfx-h3">Transfers in the last 7 days</h3>
+          <span className="trfx-muted trfx-small">Hover bars to see count + value</span>
         </div>
-        <div className="tr-cardBody">
+        <div className="trfx-cardBody">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={barDaily} margin={{ top: 10, right: 18, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -524,7 +518,7 @@ export default function Transfers() {
               <YAxis allowDecimals={false} />
               <ReTooltip
                 contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB" }}
-                formatter={(v, name, props) => {
+                formatter={(v, name) => {
                   if (name === "count") return [`${v} transfers`, "Transfers"];
                   if (name === "value") return [formatEUR(v), "Total value"];
                   return [v, name];
@@ -532,36 +526,36 @@ export default function Transfers() {
                 labelFormatter={(label) => `Day: ${label}`}
               />
               <Legend />
-              <Bar dataKey="count" name="count" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="value" name="value" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="count" name="count" radius={[8, 8, 0, 0]} fill="var(--trfx-barA)" />
+              <Bar dataKey="value" name="value" radius={[8, 8, 0, 0]} fill="var(--trfx-barB)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Filters + Table */}
-      <div className="tr-card tr-wideCard">
-        <div className="tr-filtersHeader">
-          <div className="tr-filtersTitle">
+      <div className="trfx-card trfx-wideCard">
+        <div className="trfx-filtersHeader">
+          <div className="trfx-filtersTitle">
             <Filter size={16} />
             <span>Filters</span>
           </div>
 
-          <div className="tr-filtersActions">
-            <button className="tr-btn tr-btnGhost" onClick={resetFilters}>
+          <div className="trfx-filtersActions">
+            <button className="trfx-btn trfx-btnGhost" onClick={resetFilters}>
               <X size={16} /> Reset filters
             </button>
-            <button className="tr-btn tr-btnPrimary" onClick={onExport}>
+            <button className="trfx-btn trfx-btnPrimary" onClick={onExport}>
               <Download size={16} /> Export
             </button>
           </div>
         </div>
 
-        <div className="tr-filtersRow">
-          <div className="tr-inputWrap">
-            <Search size={16} className="tr-inputIcon" />
+        <div className="trfx-filtersRow">
+          <div className="trfx-inputWrap">
+            <Search size={16} className="trfx-inputIcon" />
             <input
-              className="tr-input"
+              className="trfx-input"
               placeholder="Search by ID or name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -578,19 +572,19 @@ export default function Transfers() {
           <Select value={status} onChange={setStatus} options={STATUSES} leftIcon={<ChevronDown size={16} />} />
         </div>
 
-        <div className="tr-tableWrap" ref={printRef}>
-          <div className="tr-tableTitleRow">
-            <div className="tr-tableTitle">
-              <span className="tr-docIcon">📄</span>
-              <h3>Transfer Records</h3>
+        <div className="trfx-tableWrap" ref={printRef}>
+          <div className="trfx-tableTitleRow">
+            <div className="trfx-tableTitle">
+              <span className="trfx-docIcon">📄</span>
+              <h3 className="trfx-h3">Transfer Records</h3>
             </div>
-            <div className="muted small">
+            <div className="trfx-muted trfx-small">
               Showing <b>{filtered.length}</b> records
             </div>
           </div>
 
-          <div className="tr-table">
-            <div className="tr-thead">
+          <div className="trfx-table">
+            <div className="trfx-thead">
               <div>Transfer ID</div>
               <div>Parcel ID</div>
               <div>Region</div>
@@ -600,28 +594,28 @@ export default function Transfers() {
               <div>Seller</div>
               <div>Value</div>
               <div>Processing</div>
-              <div className="center">Action</div>
+              <div className="trfx-center">Action</div>
             </div>
 
             {filtered.map((t) => (
-              <div className="tr-trow" key={t.id}>
-                <div className="mono">{t.id}</div>
-                <div className="mono">{t.parcelId}</div>
+              <div className="trfx-trow" key={t.id}>
+                <div className="trfx-mono">{t.id}</div>
+                <div className="trfx-mono">{t.parcelId}</div>
                 <div>{t.region}</div>
                 <div>{t.type}</div>
                 <div>
                   <StatusPill status={t.status} />
                 </div>
-                <div className="truncate" title={t.buyer}>
+                <div className="trfx-truncate" title={t.buyer}>
                   {t.buyer}
                 </div>
-                <div className="truncate" title={t.seller}>
+                <div className="trfx-truncate" title={t.seller}>
                   {t.seller}
                 </div>
-                <div className="mono">{formatEUR(t.value)}</div>
+                <div className="trfx-mono">{formatEUR(t.value)}</div>
                 <div>{t.processingDays == null ? "In progress" : `${t.processingDays} days`}</div>
-                <div className="center">
-                  <button className="tr-linkBtn" onClick={() => setSelected(t)} title="View">
+                <div className="trfx-center">
+                  <button className="trfx-linkBtn" onClick={() => setSelected(t)} title="View">
                     <Eye size={16} />
                     View
                   </button>
@@ -630,10 +624,10 @@ export default function Transfers() {
             ))}
 
             {!filtered.length && (
-              <div className="tr-empty">
-                <div className="tr-emptyBox">
-                  <div className="tr-emptyTitle">No results</div>
-                  <div className="muted">Try adjusting filters or search terms.</div>
+              <div className="trfx-empty">
+                <div className="trfx-emptyBox">
+                  <div className="trfx-emptyTitle">No results</div>
+                  <div className="trfx-muted">Try adjusting filters or search terms.</div>
                 </div>
               </div>
             )}
@@ -643,20 +637,20 @@ export default function Transfers() {
 
       {/* View Modal (like disputes) */}
       {selected && (
-        <div className="tr-modalOverlay" role="dialog" aria-modal="true" aria-label="Transfer details">
-          <div className="tr-modal">
-            <div className="tr-modalHeader">
+        <div className="trfx-modalOverlay" role="dialog" aria-modal="true" aria-label="Transfer details">
+          <div className="trfx-modal">
+            <div className="trfx-modalHeader">
               <div>
-                <div className="tr-modalTitle">Transfer Details</div>
-                <div className="muted small">{selected.id}</div>
+                <div className="trfx-modalTitle">Transfer Details</div>
+                <div className="trfx-muted trfx-small">{selected.id}</div>
               </div>
-              <button className="tr-iconBtn" onClick={() => setSelected(null)} aria-label="Close">
+              <button className="trfx-iconBtn" onClick={() => setSelected(null)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="tr-modalBody">
-              <div className="tr-detailGrid">
+            <div className="trfx-modalBody">
+              <div className="trfx-detailGrid">
                 <DetailItem label="Parcel ID" value={selected.parcelId} mono />
                 <DetailItem label="Region" value={selected.region} />
                 <DetailItem label="Type" value={selected.type} />
@@ -664,23 +658,20 @@ export default function Transfers() {
                 <DetailItem label="Buyer" value={selected.buyer} />
                 <DetailItem label="Seller" value={selected.seller} />
                 <DetailItem label="Value" value={formatEUR(selected.value)} mono />
-                <DetailItem
-                  label="Processing"
-                  value={selected.processingDays == null ? "In progress" : `${selected.processingDays} days`}
-                />
+                <DetailItem label="Processing" value={selected.processingDays == null ? "In progress" : `${selected.processingDays} days`} />
                 <DetailItem label="Created" value={fmtDate(selected.createdAt)} />
                 <DetailItem label="Last update" value={fmtDate(selected.updatedAt)} />
               </div>
 
-              <div className="tr-notes">
-                <div className="tr-notesTitle">Notes</div>
-                <div className="tr-notesBody">{selected.notes || "—"}</div>
+              <div className="trfx-notes">
+                <div className="trfx-notesTitle">Notes</div>
+                <div className="trfx-notesBody">{selected.notes || "—"}</div>
               </div>
             </div>
 
-            <div className="tr-modalFooter">
+            <div className="trfx-modalFooter">
               <button
-                className="tr-btn tr-btnGhost"
+                className="trfx-btn trfx-btnGhost"
                 onClick={() => {
                   const csv = toCSV([selected]);
                   downloadTextFile(`${selected.id}.csv`, csv, "text/csv;charset=utf-8");
@@ -689,7 +680,7 @@ export default function Transfers() {
                 <Download size={16} /> Download
               </button>
               <button
-                className="tr-btn tr-btnGhost"
+                className="trfx-btn trfx-btnGhost"
                 onClick={() => {
                   // Print details: temporarily mark body for print styles
                   setPrintMode(true);
@@ -701,7 +692,7 @@ export default function Transfers() {
               >
                 <Printer size={16} /> Print
               </button>
-              <button className="tr-btn tr-btnPrimary" onClick={() => setSelected(null)}>
+              <button className="trfx-btn trfx-btnPrimary" onClick={() => setSelected(null)}>
                 Close
               </button>
             </div>
@@ -716,13 +707,13 @@ export default function Transfers() {
 
 function KpiCard({ title, value, hint, icon }) {
   return (
-    <div className="tr-kpiCard">
-      <div className="tr-kpiTop">
-        <div className="tr-kpiTitle">{title}</div>
-        <div className="tr-kpiIconWrap">{icon}</div>
+    <div className="trfx-kpiCard">
+      <div className="trfx-kpiTop">
+        <div className="trfx-kpiTitle">{title}</div>
+        <div className="trfx-kpiIconWrap">{icon}</div>
       </div>
-      <div className="tr-kpiValue">{value}</div>
-      <div className="tr-kpiHint">{hint}</div>
+      <div className="trfx-kpiValue">{value}</div>
+      <div className="trfx-kpiHint">{hint}</div>
     </div>
   );
 }
@@ -736,23 +727,23 @@ function StatusPill({ status }) {
       : status === "Pending"
       ? "pending"
       : "rejected";
-  return <span className={`tr-pill ${cls}`}>{status}</span>;
+  return <span className={`trfx-pill ${cls}`}>{status}</span>;
 }
 
 function DetailItem({ label, value, mono }) {
   return (
-    <div className="tr-detailItem">
-      <div className="tr-detailLabel">{label}</div>
-      <div className={`tr-detailValue ${mono ? "mono" : ""}`}>{value}</div>
+    <div className="trfx-detailItem">
+      <div className="trfx-detailLabel">{label}</div>
+      <div className={`trfx-detailValue ${mono ? "trfx-mono" : ""}`}>{value}</div>
     </div>
   );
 }
 
 function Select({ value, onChange, options, leftIcon }) {
   return (
-    <div className="tr-selectWrap">
-      <div className="tr-selectLeftIcon">{leftIcon}</div>
-      <select className="tr-select" value={value} onChange={(e) => onChange(e.target.value)}>
+    <div className="trfx-selectWrap">
+      <div className="trfx-selectLeftIcon">{leftIcon}</div>
+      <select className="trfx-select" value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((opt) => (
           <option key={opt} value={opt}>
             {opt}
